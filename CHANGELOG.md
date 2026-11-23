@@ -44,6 +44,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `repeat_id`, without waiting for its monthly date. The run belongs to that
   recurring audit and its monthly date does not move. Hosted endpoint only,
   like the rest of `audit_repeats`.
+- `start_research` takes an optional `location_code`: a place inside the
+  country (a city, state or metro area) to research from. The code comes from
+  `search_locations` or from the site's markets. The research replies name the
+  place (remote 0.2.15).
+- `write_webhook` offers `page.published` and `page.unpublished`: a FraseCMS
+  Studio page went live on a version, or went offline. For organizations with
+  Studio only. Hosted endpoint only, like the rest of `write_webhook` (remote
+  0.2.16).
+- `get_brand_context` with a `site_id` also lists the site's markets: its
+  primary market and its additional markets, each with the code to pass as
+  `location_code`.
 
 ### Fixed
 
