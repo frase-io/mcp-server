@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `get_metric_series`: a daily or weekly series for one site, as JSON columns
+  and rows ready to chart. `source: "gsc"` gives clicks, impressions, CTR and
+  position; `source: "ai_visibility"` gives visibility score, share of voice,
+  checks, mentions, citations and a score per platform. A day nothing was
+  measured is a row of nulls, not zeros. Read-only. Listed on the hosted
+  endpoint only; not listed on stdio, where it still runs if called by name.
+- `get_audit_resolution`: read one audit resolution by ID, with the page, its
+  status, each drafted value beside the current one, the questions still open
+  and the results of the latest recheck. Read-only. Listed on the hosted
+  endpoint only; not listed on stdio, where it still runs if called by name.
 - `studio_page`: build the designed pages of a FraseCMS site. Its actions read
   the caller's access, the site's design and frame, list and read pages, create
   and edit drafts, make a preview link, send a page for review and read a
