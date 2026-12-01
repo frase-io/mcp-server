@@ -7,8 +7,175 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### BREAKING for new keys' default tool list (0.24.0, 2026-11-30)
+
+- Your agent now sees only tools your key can use.
+- You can pick groups of tools with --toolsets.
+- Keys made before this version keep their current tools.
+- New keys start with the Basics and Grow tools. --toolsets all keeps every tool on any key.
+
+The groups are basics, grow, improve, search_console, audits, competitors,
+ai_visibility, rules, library, site_setup and automation. Pick them with
+`--toolsets grow,audits` or `FRASE_MCP_TOOLSETS=grow,audits`, or save a choice
+on the API keys page in Settings (or `frase mcp toolsets set`, or
+`PUT /api/v1/mcp/toolsets`). The server reads a saved choice when it starts, so
+a choice saved while it runs reaches it after a restart. Every tool still runs
+when called by name, whatever the list shows, and a name that is not a group
+stops the server at startup with the list of groups.
+
+### Changed
+
+- Single-purpose tools in eight areas are listed as grouped tools that take an
+  `action`, so the tool list is shorter and leaves room for new tools. Each old
+  name still works when called, with the same inputs and the same result; it is
+  just no longer listed. Each grouped tool's review hints are as cautious as its
+  most cautious action, and a destructive action never joins a tool that was not
+  already destructive.
+
+  | Old name | Tool | `action` |
+  | --- | --- | --- |
+  | `list_clusters` | `topic_cluster` | `list` |
+  | `suggest_clusters` | `topic_cluster` | `suggest` |
+  | `create_cluster` | `write_cluster` | `create` |
+  | `assign_to_cluster` | `write_cluster` | `assign` |
+  | `set_cluster_pillar` | `write_cluster` | `set_pillar` |
+  | `apply_optimization` | `resolve_optimization` | `apply` |
+  | `dismiss_optimization` | `resolve_optimization` | `dismiss` |
+  | `list_rule_sets` | `rule_set` | `list` |
+  | `get_rule_set` | `rule_set` | `get` |
+  | `create_rule` | `write_rule` | `create` |
+  | `create_rule_set` | `write_rule` | `create_set` |
+  | `update_rule` | `change_rule` | `update` |
+  | `delete_rule` | `change_rule` | `delete` |
+  | `list_research` | `research_session` | `list` |
+  | `get_research` | `research_session` | `get` |
+  | `export_research` | `research_session` | `export` |
+  | `list_competitive_analyses` | `competitive_analysis` | `list` |
+  | `get_competitive_analysis` | `competitive_analysis` | `get` |
+  | `list_prompts` | `tracked_prompt` | `list` |
+  | `get_prompt` | `tracked_prompt` | `get` |
+  | `list_playbooks` | `content_playbook` | `list` |
+  | `get_playbook` | `content_playbook` | `get` |
+  | `get_playbook_run_status` | `content_playbook` | `run_status` |
+  | `run_playbook` | `playbook_run` | `start` |
+  | `provide_playbook_input` | `playbook_run` | `resume` |
+  | `list_templates` | `content_template` | `list` |
+  | `get_template` | `content_template` | `get` |
+  | `apply_template` | `content_template` | `apply` |
+
+- Workflow prompts, `get_next_actions` pointers and tool answers that pointed
+  at an old name now name the grouped tool and its action.
+
+- The three Search Console reads are actions of the new `traffic` tool. Each
+  old name still works when called, with the same inputs and the same result.
+
+  | Old name | Tool | `action` |
+  | --- | --- | --- |
+  | `get_gsc_overview` | `traffic` | `gsc_overview` |
+  | `get_gsc_queries` | `traffic` | `gsc_queries` |
+  | `get_gsc_pages` | `traffic` | `gsc_pages` |
+
+- A call refused because the account's plan doesn't include it
+  (`plan_upgrade_required`) is an answer that says to upgrade in Billing, not an
+  error. Cut-over: the day this version deploys. Activity counts before that
+  day show these calls as errors, and after it as refusals; earlier rows are
+  not rewritten.
+
 ### Added
 
+- `studio_page` `get` says what the page's `parts` and `studio_url` are for, and
+  `preview` what its `edit_url` is for, whenever the answer carries them
+  (Studio's visual edit). Match an element id from the page's HTML to a part's
+  `element_id`, then edit by its `id`. No new tool, action or input.
+- `traffic`: a site's traffic in one tool. Besides the Search Console actions
+  above, `ga4_overview` (Google Analytics visits, key events, pages visited and
+  the AI assistants' share), `ga4_pages` (pages by visits), `ai_referrals`
+  (visits from AI assistants by assistant, other source and landing page; pass
+  `assistant` or `source` for that row's landing pages) and `bing_overview`
+  (Bing clicks, impressions and click rate). The numbers are the ones the AI
+  referrals tab and the Analytics page show. A source that isn't connected says
+  so; a number Frase doesn't have is left out, never shown as zero. `traffic`
+  is listed by the Grow, Search Console and AI visibility groups, so a
+  connection that chose any of them finds it.
+
+- `publish_content` takes `preview: true`, a dry run: it reports whether a
+  publish would go through, what the CMS would hold (a live post, a draft or a
+  scheduled post), whether it creates a post or updates the article's existing
+  one, and the rules verdict, and it writes nothing and calls no CMS. Show the
+  person the summary and publish on their yes. It is guidance, not a required
+  step.
+
+### Changed
+
+- A refusal only a person on the team can lift (an approval, an update an
+  agent may not publish, a version to choose in the app) is answered, not
+  returned as a tool error: the API's sentence, its next step and a closing
+  line saying a person has to do this in Frase. The API marks these steps
+  `by: "person"`, which @frase/core 0.1.12, pinned by this release, keeps. A
+  plan refusal that names a next step now keeps it too.
+- `publish_content` with `preview: true` now runs the destination's own checks,
+  the same ones the publish runs: a missing title or body, a field longer than
+  the CMS takes, a body the CMS schema can't hold, a Wix post with no author
+  mapped, and a new FraseCMS post of a type the plan leaves out. The preview
+  answers not ready with the code, and the publish refuses with the same code
+  and words before anything is scored or sent. A publish of a type the plan
+  leaves out (`content_type_not_in_plan`) is answered as a refusal with the
+  upgrade step, not a tool error.
+- `publish_content` sends the publish once. A publish whose answer is lost may
+  have reached the CMS, and a second send would make a second post there.
+- A publish the CMS or the account refuses comes back as an answer with its
+  next step instead of a server error: expired CMS credentials as
+  `cms_reconnect_needed`, a CMS rejection as `cms_rejected`, and the quality,
+  staff-review and content-safety holds as their own codes.
+- A spent monthly AI prompt allowance (`ai_prompts_exhausted`) or AI image
+  credit pool (`image_credits_exhausted`) is answered as a refusal that says
+  what clears it, not a tool error, and @frase/core 0.1.11, which this release
+  pins, no longer retries either: a retry before the monthly reset can't
+  succeed.
+- A refusal's next step names only a tool the key may call. When the key's
+  scopes don't reach the tool a step would name, the line is the reason alone,
+  with no tool and no arguments. A step's arguments may now hold a list (for
+  example `bulk_cms_posts` with `post_ids`), and the step is read by
+  @frase/core 0.1.10, which this release pins.
+- `get_optimization` shows the latest change made from the optimization:
+  "Latest change: accepted, made <date>" (with "undone <date>" when it was
+  reverted, "being applied" while it runs, and "failed" with a prompt to read
+  the article first), with the change's id, or "Latest change: none". Every
+  call reads the optimization once, fresh, so a change that moves on is never
+  served from an old read.
+- A call's last refusal is its own: @frase/core 0.1.10 clears the last error
+  at the start of every request and every retry, so a transport failure after
+  a refusal no longer reports that refusal.
+
+- A refusal says what to do next. When a call is refused because something
+  has to happen first (research still running, an article id passed where a
+  post id belongs, an article with no live address to monitor), the failure
+  ends with one line naming the tool to call and its arguments, for example
+  `Next: call get_job_status with {"id":"…","type":"research"}.`, or the
+  reason alone when no tool does it. The line is kept per call, so one call's
+  next step never appears under another's failure. It needs the @frase/core
+  release after 0.1.9, which also reads an error body the API wraps under
+  `data` with an object error, so its message replaces `[object Object]`.
+
+- A refusal is an answer. A lapsed or unpaid account, a site limit, a role that
+  cannot make the change and a key without the needed access now come back as a
+  normal result in plain words, as the hosted connector already answered the
+  billing ones, so the agent stops retrying a call that cannot succeed. Each is
+  logged as `refused`, apart from failures, with the API's own error code.
+- Every failed call now records an error code: the API's code when a request
+  failed, else `tool_error`.
+- A call to a staff-only continuation tool from a tool list cached before they
+  were hidden is answered with "not available" and a pointer to
+  `get_next_actions`, without reaching the API.
+
+### Added
+
+- `list_redirects` and `write_redirect`: read a site's redirects (or, with
+  `chains: true`, its chains and loops), and create, update or delete one,
+  through the v1 redirect routes and their `read:sites` / `write:sites`
+  scopes. Listed on the hosted endpoint only; not listed on stdio, where they
+  still run if called by name. The server instructions name both, and no
+  longer list "Answers", which has no tool.
 - `get_metric_series`: a daily or weekly series for one site, as JSON columns
   and rows ready to chart. `source: "gsc"` gives clicks, impressions, CTR and
   position; `source: "ai_visibility"` gives visibility score, share of voice,

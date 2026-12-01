@@ -36,6 +36,23 @@ claude mcp add frase -- npx -y @frase/mcp-server --api-key sk_live_your_api_key_
 
 Claude Code will automatically start the server when needed.
 
+### Choosing which tools your agent sees
+
+The tools come in groups: basics, grow, improve, search_console, audits,
+competitors, ai_visibility, rules, library, site_setup and automation. Your agent
+sees only tools your key can use. A key made before 0.24.0 keeps every tool; a
+new key starts with Basics and Grow, the tools that find demand, build and check
+a page, publish it and track the results.
+
+- `--toolsets grow,audits` (or `FRASE_MCP_TOOLSETS=grow,audits`) lists those
+  groups; Basics is always on. `--toolsets all` lists every tool.
+- Or save a choice on the API keys page in Settings, with
+  `frase mcp toolsets set grow,audits`, or with `PUT /api/v1/mcp/toolsets`. The
+  server reads it when it starts.
+- The hosted server takes the same groups: `https://next.frase.io/api/mcp?toolsets=grow,audits`.
+
+Every tool still runs when called by name, whichever groups are listed.
+
 ### Manual Setup (npx, advanced)
 
 #### 1. Get your API key
@@ -123,6 +140,8 @@ Add to your VS Code settings (`.vscode/settings.json`):
 
 ## Available Tools
 
+Some areas are one tool with an `action` (for example `research_session`, `topic_cluster`, `write_rule`). The single-purpose names they replaced, such as `get_research` or `apply_optimization`, are no longer listed but still work when called; the CHANGELOG maps each one to its tool and action.
+
 ### Sites
 - `list_sites` - List all sites in your account
 - `create_site` - Create a new site to track
@@ -147,11 +166,9 @@ Add to your VS Code settings (`.vscode/settings.json`):
 - `rescore_content` - Recalculate SEO, GEO, and EEAT scores for content
 
 ### Research
-- `list_research` - List research sessions
+- `research_session` - List research sessions (action `list`), get one with findings and sources (`get`), or export it as JSON or Markdown (`export`)
 - `start_research` - Start new AI-powered research on a topic (types: topic, competitor, gap, serp)
-- `get_research` - Get research details with findings and sources
 - `delete_research` - Delete a research session
-- `export_research` - Export research findings in JSON or Markdown format
 
 ### Jobs
 - `get_job_status` - Check status of async jobs (briefs, research, audits, content, etc.)
@@ -170,9 +187,8 @@ Add to your VS Code settings (`.vscode/settings.json`):
 
 ### AI Visibility
 - `get_ai_visibility` - Get AI visibility overview metrics
-- `list_prompts` - List monitored AI prompts
+- `tracked_prompt` - List monitored AI prompts (action `list`) or get one with citations and results (`get`)
 - `create_prompt` - Create a new monitored prompt. Location defaults to the site's country when omitted (pass `site_id`); the same prompt can be tracked once per site.
-- `get_prompt` - Get prompt details with citations and results
 - `update_prompt` - Update a monitored prompt
 - `get_competitors` - Get AI visibility competitors
 - `get_alerts` - Get AI visibility alerts
@@ -180,9 +196,7 @@ Add to your VS Code settings (`.vscode/settings.json`):
 - `get_crawler_logs` - View AI bot crawl activity on your sites
 
 ### Analytics
-- `get_gsc_overview` - Get Google Search Console overview metrics
-- `get_gsc_queries` - Get top search queries from GSC
-- `get_gsc_pages` - Get top performing pages from GSC
+- `traffic` - A site's traffic, by `action`: `gsc_overview`, `gsc_queries` and `gsc_pages` (Search Console), `ga4_overview` and `ga4_pages` (Google Analytics), `ai_referrals` (visits from AI assistants) and `bing_overview` (Bing). `get_gsc_overview`, `get_gsc_queries` and `get_gsc_pages` still work when called.
 - `get_content_gaps` - Get content gap opportunities
 - `list_performance_alerts` - List performance alerts (traffic drops, ranking changes)
 - `resolve_alert` - Mark a performance alert as resolved
@@ -191,9 +205,8 @@ Add to your VS Code settings (`.vscode/settings.json`):
 - `list_optimizations` - List optimization sessions
 - `start_optimization` - Start optimization analysis for content
 - `get_optimization` - Get optimization details with suggestions
-- `apply_optimization` - Apply optimization suggestions
+- `resolve_optimization` - Apply one suggestion (action `apply`) or dismiss a whole session (`dismiss`)
 - `get_optimization_insights` - Get optimization insights across content
-- `dismiss_optimization` - Dismiss an optimization
 
 ### Webhooks
 - `list_webhooks` - List configured webhooks
@@ -202,6 +215,16 @@ Managing webhooks is listed on the [hosted remote server](#hosted-remote-server-
 `write_webhook` (create/update), `get_webhook` and `delete_webhook`. They still
 run over stdio if your client calls them by name; only the listing differs.
 Connect to the hosted endpoint if you want an agent to discover them.
+
+### Redirects
+Both are listed on the [hosted remote server](#hosted-remote-server-oauth) only.
+They still run over stdio if your client calls them by name.
+
+- `list_redirects` - List a site's redirects (from, to, status, active), or with
+  `chains: true` its multi-hop chains and loops. Needs the `read:sites` scope.
+- `write_redirect` - Create (`from_path`, `to_path`), update (`id` plus the
+  fields to change: `to_path`, `status_code`, `is_active`) or delete (`id`) a
+  redirect. The public site follows the change at once. Needs `write:sites`.
 
 ### Studio pages
 Two tools build and publish the designed pages of a FraseCMS site. Both are
