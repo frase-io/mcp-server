@@ -7,6 +7,68 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed (0.29.4)
+
+- `briefing` (`action: "page"`) renders page dossiers through the shared `@frase/core` `renderPageDossier` renderer alongside `@frase/cli`, and shows the measured prior AI referral baseline when the current window is incomplete.
+- `traffic` (`action: "ga4_pages"`) distinguishes filtered-empty results from sites with no page visits in the period.
+
+### Added (0.29.3)
+
+- `traffic` wires GA4 filters (`search`, `min_sessions`, `sort_by` for `ga4_pages`) and Bing filters (`min_impressions`, `sort_by` for `bing_pages` and `bing_queries`) to match the in-app Agent and v1 API.
+
+### Added (0.29.2)
+
+- `briefing` takes `action: "page"` backed by `GET /api/v1/briefing/page` (page dossier combining Search Console, GA4, Bing, open alerts, and latest page audit in one read, #5559).
+- `traffic` adds `action: "bing_pages"` and `action: "bing_queries"`, declining AI-referral pages in `action: "ai_referrals"`, and GSC filter inputs (`search`, `page_url`, `min_impressions`, `min_position`, `max_position`) in `gsc_queries` / `gsc_pages` (#5556).
+- `list_inbox` renders inbox rows through the shared `@frase/core` `inboxRowLines` renderer alongside `@frase/cli` (#5549).
+
+### Added (0.29.1)
+
+- `cms_site` takes `action: "preview_link"` and `action: "preview_revoke"`. `preview_link` makes a new site's private preview link, good for 7 days, and prints the link and when it expires (`POST /api/v1/sites/{siteId}/preview-link`). `preview_revoke` turns off every preview link made for the site so far (`DELETE` on the same path). Both need the `write:sites` permission. Both are sent once, never resent after a lost answer: a resent revoke would also turn off a link made in between. A refusal, such as a site that is already live, prints as the API worded it.
+
+### Changed
+
+- Comments: an AI-authored comment's author reads Frase.
+
+### Added (0.29.0)
+
+- `list_inbox`, in the `grow` toolset: a site's opportunities to act on, as the person's Opportunities board shows them, with the suggested format and why, context lines, state, pages, a revision and a next step per row (`GET /api/v1/opportunities/inbox`).
+- `update_opportunity`, in the `grow` toolset: set one opportunity dismissed, open again or approved, as the board's buttons do, with the revision read so a changed row is not overwritten (`POST /api/v1/opportunities/{id}/status`).
+- `get_usage` lists each heavy operation's own limit for the caller
+  (rescore, research, generate, content import): the allowance, what is left
+  and when it resets, read from the new `operation_limits` field of
+  `GET /api/v1/usage`. A limit every key in the organization counts against
+  (research, import, or an organization ceiling that will refuse before the
+  caller's own) is marked "shared by your organization". Check it before
+  starting a loop. A server without the field prints the table as before.
+
+### Added (0.28.0)
+
+- `current_pricing`, in a new `billing` toolset (Billing, not in the default groups). `action: "get"` reads your plan's price and, for a plan on older prices, a preview of moving to current pricing: the price now, the new monthly price, what is charged today, the next renewal and a `preview_token` (`GET /api/v1/billing/pricing`). `action: "move"` sends that token to `POST /api/v1/billing/pricing/move`, once and never retried, and charges the card the amount the preview showed. A move needs an owner or admin and the `write:billing` permission.
+  The hosted server lists it only to an organization whose new price list is on.
+- Shorter descriptions on `set_source_decision`, `get_citation_formula`, `list_content_comments`, `toggle_auto_optimization`, `audit_repeats`, `generate_hero_image`, `search_locations`, `get_link_graph`, `get_cannibalization`, `restore_content`, `list_trash`, `content_playbook` and `get_auto_optimization_status` keep the tool list inside its size budget with `current_pricing` added. No input or behavior changed.
+
+### Added (0.27.0)
+
+- `answers_questions`, a read-only tool in the `ai_visibility` toolset returning clustered visitor questions, unanswered rates, example visitor questions, and linked content gaps from Frase Answers (`GET /api/v1/answers/questions`).
+
+### Added (0.26.0)
+
+- `cms_site`, one tool for a FraseCMS site's settings, on the npm and hosted
+  servers. `answers_chat` says whether visitors see the Answers chat on the
+  site's FraseCMS pages; `answers_chat_on` and `answers_chat_off` switch it,
+  through the same service as the app's checkbox. `delivery_token` and
+  `rotate_token` are the delivery token tools as its actions:
+  `get_delivery_token` and `rotate_delivery_token` still run by name, with the
+  same requests and answers, and are no longer listed.
+
+### Changed (0.25.1)
+
+- audit_page, start_audit, import_content and rescore_content now say what
+  each uses from the plan (an audit page, an article, or neither) and which one
+  to pick to score a live URL. audit_page no longer has a reply for an async
+  audit, which the API never sends.
+
 ### Added (0.25.0)
 
 - `build_from_opportunity` builds an opportunity as a page, tool, article or

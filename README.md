@@ -39,7 +39,7 @@ Claude Code will automatically start the server when needed.
 ### Choosing which tools your agent sees
 
 The tools come in groups: basics, grow, improve, search_console, audits,
-competitors, ai_visibility, rules, library, site_setup and automation. Your agent
+competitors, ai_visibility, rules, library, site_setup, automation and billing. Your agent
 sees only tools your key can use. A key made before 0.24.0 keeps every tool; a
 new key starts with Basics and Grow, the tools that find demand, build and check
 a page, publish it and track the results.
@@ -140,6 +140,8 @@ Add to your VS Code settings (`.vscode/settings.json`):
 
 ## Available Tools
 
+The highlights below summarize common tools. For the complete, live tool catalog for your workspace (including local stdio vs hosted remote availability and tool groups), call `GET /api/v1/mcp/toolsets` or run `frase mcp toolsets`.
+
 Some areas are one tool with an `action` (for example `research_session`, `topic_cluster`, `write_rule`). The single-purpose names they replaced, such as `get_research` or `apply_optimization`, are no longer listed but still work when called; the CHANGELOG maps each one to its tool and action.
 
 ### Sites
@@ -227,7 +229,7 @@ They still run over stdio if your client calls them by name.
   redirect. The public site follows the change at once. Needs `write:sites`.
 
 ### Studio pages
-Two tools build and publish the designed pages of a FraseCMS site. Both are
+Three tools build, publish, and track the designed pages of a FraseCMS site. All three are
 listed on the [hosted remote server](#hosted-remote-server-oauth) only, and
 there only for an organization that has Studio. They are not listed on stdio.
 
@@ -243,6 +245,18 @@ there only for an organization that has Studio. They are not listed on stdio.
   fact; send a page's open review back.
   Each call needs `confirmed: true`, given only after the person has agreed,
   since an action here can change the live site or remove something for good
+- `studio_tracking` - Inspect and manage Studio page tracking configuration
+
+### Billing
+In the Billing group (`--toolsets billing`), not listed by default, and listed
+only once current pricing is available to your account.
+
+- `current_pricing` - `action: "get"` reads your plan's price and, for a plan on
+  older prices, a preview of moving to current pricing: what it costs today, the
+  new monthly price, the next renewal and a `preview_token`. `action: "move"`
+  moves the plan with that `preview_token` and charges the card the amount the
+  preview showed. Show the person the preview and get their yes first. A move
+  needs an owner or admin and `write:billing`.
 
 ### CMS Publishing
 - `publish_content` - Publish content to Frase CMS or connected platforms
