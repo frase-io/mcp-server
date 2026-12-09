@@ -228,10 +228,10 @@ They still run over stdio if your client calls them by name.
   fields to change: `to_path`, `status_code`, `is_active`) or delete (`id`) a
   redirect. The public site follows the change at once. Needs `write:sites`.
 
-### Studio pages
+### Site pages
 Three tools build, publish, and track the designed pages of a FraseCMS site. All three are
 listed on the [hosted remote server](#hosted-remote-server-oauth) only, and
-there only for an organization that has Studio. They are not listed on stdio.
+there only for an organization that has Agentic CMS. They are not listed on stdio.
 
 - `studio_page` - Read your access, the site's design and its frame; list, read,
   create and edit draft pages; make a preview link; send a page for review; read
@@ -245,7 +245,7 @@ there only for an organization that has Studio. They are not listed on stdio.
   fact; send a page's open review back.
   Each call needs `confirmed: true`, given only after the person has agreed,
   since an action here can change the live site or remove something for good
-- `studio_tracking` - Inspect and manage Studio page tracking configuration
+- `studio_tracking` - Inspect and manage a site page's AI Visibility tracking
 
 ### Billing
 In the Billing group (`--toolsets billing`), not listed by default, and listed

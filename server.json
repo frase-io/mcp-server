@@ -3,7 +3,7 @@
   "name": "io.frase/mcp-server",
   "title": "Frase SEO",
   "description": "SEO, GEO & AI Visibility - research, write, optimize, publish & monitor content. 107 tools.",
-  "version": "0.29.4",
+  "version": "0.31.3",
   "websiteUrl": "https://frase.io/agents",
   "repository": {
     "url": "https://github.com/frase-io/mcp-server.git",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "@frase/mcp-server",
-      "version": "0.29.4",
+      "version": "0.31.3",
       "transport": {
         "type": "stdio"
       },

@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed (0.31.3)
+
+- `content_revision` shows the article's runs for the billing period on start and get ("Runs for this article this billing period: 2 of 3 used (resets 2026-12-20)."). An article gets 3, shared by Improve scores and Rewrite.
+- A start refused with 409 `article_run_limit_reached` is returned as an answer, not a tool error: it says when more runs are available and that an open review can still be read and applied.
+- Creating an Agentic CMS page or building an opportunity on a full site now answers with the site's page limit and a next step, not a tool error (`site_full`).
+
+### Changed (0.31.2)
+
+- `content_revision` is now listed for every hosted workspace whose scopes and tool groups allow it (pruned by `read:content` / `write:content`, left out of `FLAG_GATED_TOOL_NAMES`), named in `SERVER_INSTRUCTIONS` for stdio callers, and renders full review summaries, scores, proposed metadata, and explicit apply tokens in markdown.
+- `get_ai_visibility` (`view: "pages"`) surfaces `content_id` and `cms_post_id` from `@frase/core` 0.1.19, pointing agents directly to `content_revision` for Frase articles.
+- `regenerate_content` description updated to reflect that `instructions` are refused with 409 `use_content_revisions` (use `content_revision` for reviewed changes).
+
+### Added (0.31.1)
+
+- `current_pricing` (`action: "get"`) names the Agentic CMS sites that will need an add-on after a move to current pricing (`cms_sites_needing_addon`), and asks the agent to name them too.
+
+### Added (0.31.0)
+
+- `backlinks` (grouped hosted tool): inspect backlink prospects (`action: "prospects"`), referring domains including lost links (`action: "referring_domains"`, `state: "lost"`), competitor link magnets (`action: "link_magnets"`), and draft-only outreach emails (`action: "draft"`, sent once without retries; never sends email).
+- `get_ai_visibility` adds `view: "pages"` (`site_id`, `page_url`, `days`, `limit`) backed by `GET /api/v1/ai-visibility/page-citations` to inspect AI platforms and tracked prompts currently or previously citing a specific page URL.
+- `briefing` adds `action: "readiness"` (`GET /api/v1/sites/{siteId}/readiness`) returning a guided site setup and onboarding readiness checklist with prioritized next steps.
+
+### Added (0.30.0)
+
+- `get_usage` shows an "Agentic CMS sites" table when the server sends `agentic_cms_sites`: each readable site's plan, credits used of its monthly credits, credits left (and about how many new pages they buy), left today, its state, and when its credits reset, with what credits buy (`credit_rates`) and who can act on a site that is out of credits. An answer without the key prints exactly as before.
+### Changed (0.29.5)
+
+- One product name: the titles, descriptions, answer headings and notes of `studio_page`, `studio_publish` and `studio_tracking` speak of site pages and the site editor, part of Agentic CMS. Tool names, actions, arguments and fields (`studio_url`, `edit_url`) are unchanged. Pins `@frase/core` 0.1.18, whose inbox row labels a page's editor link "Edit in the site editor".
+
 ### Changed (0.29.4)
 
 - `briefing` (`action: "page"`) renders page dossiers through the shared `@frase/core` `renderPageDossier` renderer alongside `@frase/cli`, and shows the measured prior AI referral baseline when the current window is incomplete.
