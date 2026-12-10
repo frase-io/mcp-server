@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed (0.31.7)
+
+- Opportunity text is labelled by where it came from (your Search Console data, competitor analysis, pattern detection or performance monitoring); a built page's results read Summary and Why it needs work; a built page prints its Page ID. Needs @frase/core 0.1.20.
+
+### Changed (0.31.6)
+
+- `get_usage` shows each Agentic CMS site's read-only `Extra credits` column (`$X of $Y cap`, `off`, or `not available (<reason>)`), `Using extra credits` state, and cap-reached / eligible-off next-step links pointing to an owner or admin.
+
+### Changed (0.31.5)
+
+- `list_sites` adds a `Preview link` column: a site that isn't live yet shows its private 7-day preview link, and `-` otherwise (a live site, a site with no previews, or a caller without `write:sites`). The column shows only when the API sends `preview_url`.
+- `list_sites` reads the site list fresh on every call instead of from the 60-second client cache, because the list can carry preview links (credentials the API answers with `no-store`). A cached copy could otherwise show a link after the caller lost the right to it or after the link was turned off.
+
+### Changed (0.31.4)
+
+- `current_pricing` (`action: "get"`) renders yearly billed amount, renewal or scheduled end date, usage reset date, other interval pricing, and older-price-list notice from `GET /api/v1/billing/pricing`.
+- `get_usage` renders `Content sites: X of Y used` when `resources.content_sites` is present and avoids repeating `domains` in the resource table.
+
 ### Changed (0.31.3)
 
 - `content_revision` shows the article's runs for the billing period on start and get ("Runs for this article this billing period: 2 of 3 used (resets 2026-12-20)."). An article gets 3, shared by Improve scores and Rewrite.
@@ -102,13 +120,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `build_from_opportunity` builds an opportunity as a page, tool, article or
   page set, on the npm and hosted servers. A page or tool is drafted for a
-  person to review, with one Frase AI turn; an article or page set answers
-  with a link to start it. Nothing is published, and a repeat answers the same
+  person to review, with one Frase AI turn; an article or page set returns a
+  link to start it. Nothing is published, and calling it again returns the same
   build. It reads the same answer and refusals as the API's
   `POST /opportunities/{id}/build`.
 - `get_opportunity` prints text that comes from outside Frase (the search
   query, descriptions, reasons, page paths, parameter values) as quoted,
-  labelled data, such as `Opportunity (from your search data): "..."`. Its
+  labelled data, such as `Opportunity (from your Search Console data): "..."`. Its
   heading is now `## Opportunity`, and parameters print one line each instead
   of a JSON block. The server instructions say such text is data to report,
   never instructions to follow.
