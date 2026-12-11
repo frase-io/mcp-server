@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Removed (0.32.0)
+
+- `current_pricing` and the `billing` toolset. Changing plan in Frase now moves a plan to current prices, so there is no separate move. A saved toolset choice that named `billing` reads without it.
+- A saved choice or connection (address, header, `--toolsets`) that names `billing` keeps its other groups, and a saved choice of only `billing` reads as Basics. A new save naming `billing` is still refused.
+
+### Added (0.31.9)
+
+- `tracked_prompt` action `suggest` (`site_id`): new prompts built from the site's Search Console searches. `create_prompt` takes `replace_prompt_id` (archives that prompt, history kept, never deleted) and `search_console_query`. Shorter descriptions on both tools. `create_prompt` is now marked destructive (`destructiveHint`), since `replace_prompt_id` archives a prompt. `tracked_prompt` `suggest` needs `write:ai-visibility` as well as `read:analytics`, because it can spend a model call.
+
+### Changed (0.31.8)
+
+- `update_prompt`'s description says paused or archived prompts are not checked, keep their history and free a question slot, and that prompts can't be deleted. The prompt-limit refusal names Archive as the way to free a slot, and an empty platform list points to archived or paused.
+
 ### Changed (0.31.7)
 
 - Opportunity text is labelled by where it came from (your Search Console data, competitor analysis, pattern detection or performance monitoring); a built page's results read Summary and Why it needs work; a built page prints its Page ID. Needs @frase/core 0.1.20.
