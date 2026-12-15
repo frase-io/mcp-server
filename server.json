@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.frase/mcp-server",
-  "title": "Frase SEO",
-  "description": "SEO, GEO & AI Visibility - research, write, optimize, publish & monitor content. 106 tools.",
-  "version": "0.32.0",
+  "title": "Frase",
+  "description": "Research, write and publish on FraseCMS. Track AI visibility and traffic. Get ranked next steps.",
+  "version": "0.36.1",
   "websiteUrl": "https://frase.io/agents",
   "repository": {
     "url": "https://github.com/frase-io/mcp-server.git",
@@ -19,14 +19,14 @@
     {
       "registryType": "npm",
       "identifier": "@frase/mcp-server",
-      "version": "0.32.0",
+      "version": "0.36.1",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "FRASE_API_KEY",
-          "description": "Your Frase API key from Settings > API (https://next.frase.io/settings/api)",
+          "description": "Your Frase API key from Settings > API (https://next.frase.io/settings/api-keys)",
           "isRequired": true,
           "isSecret": true
         },

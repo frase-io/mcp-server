@@ -2,6 +2,8 @@
 
 > **About this repository** — the public home of the Frase MCP server: documentation, registry metadata (server.json), changelog, and connector setup. The server is developed in the Frase private monorepo and ships as [@frase/mcp-server](https://www.npmjs.com/package/@frase/mcp-server) on npm; a hosted remote (OAuth) runs at https://next.frase.io/api/mcp. Issues and feature requests are welcome here.
 
+> **Agent skills**: `npx skills add frase-io/mcp-server` installs the Frase agent skills (the [skills/](skills) folder, also on npm as [@frase/agent-skills](https://www.npmjs.com/package/@frase/agent-skills)).
+
 [![npm version](https://img.shields.io/npm/v/@frase/mcp-server.svg)](https://www.npmjs.com/package/@frase/mcp-server)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -28,13 +30,29 @@ The options below run the server locally over stdio with an API key.
 
 ### Claude Code: Claude Code (CLI)
 
-Add the Frase MCP server to Claude Code with a single command:
+Sign in once with the Frase CLI (it asks for your key without showing it), then
+add the server with no key in the command:
 
 ```bash
-claude mcp add frase -- npx -y @frase/mcp-server --api-key sk_live_your_api_key_here
+npx -y @frase/cli login
+claude mcp add frase -- npx -y @frase/mcp-server
 ```
 
-Claude Code will automatically start the server when needed.
+Claude Code will automatically start the server when needed, and the server uses
+the key `frase login` saved.
+
+Without the CLI, put the key in the server's environment instead:
+
+```bash
+claude mcp add frase -e FRASE_API_KEY=sk_live_your_api_key_here -- npx -y @frase/mcp-server
+```
+
+That keeps the key out of the running server's arguments (a process's arguments
+can be read by other programs on the machine), but the command itself, with the
+key, lands in your shell history. `--api-key` still works but is deprecated. When it starts, the server writes one
+line to its log naming the key it uses (masked) and where it came from: the
+`--api-key` flag, `FRASE_API_KEY` in its environment, a `.env` file in the folder
+it was started in, or your saved login.
 
 ### Choosing which tools your agent sees
 
@@ -57,7 +75,7 @@ Every tool still runs when called by name, whichever groups are listed.
 
 #### 1. Get your API key
 
-Get your API key from [Frase Settings](https://next.frase.io/settings/api).
+Get your API key from [Frase Settings](https://next.frase.io/settings/api-keys).
 
 #### 2. Configure Claude Desktop
 

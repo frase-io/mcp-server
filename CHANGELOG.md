@@ -7,6 +7,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- `write_cluster` takes `content_ids` (up to 100) on `assign` and `remove`. Assign files every listed article or, if any ID is unknown, none. Remove takes out the listed articles that are in the cluster and lists the rest as not in it.
+- `write_cluster` action `remove`: takes `content_id` and/or `brief_id` out of `cluster_id` (`DELETE /clusters/{id}/assign`). Nothing is deleted. Removing the pillar article leaves the cluster with no pillar, and the reply says so.
+- `write_cluster` action `unset_pillar`: leaves `cluster_id` with no pillar (`DELETE /clusters/{id}/pillar`). The former pillar stays in the cluster as a supporting piece.
+
+### Changed
+
+- `import_content` imports a post of your connected CMS (WordPress, Webflow, Wix, Sanity) free: send its address as `source_url` and the reply says it came from the CMS (`imported_from_cms`), or send `cms_post_id`. `from_cms: true` with `dry_run: true` lists the posts not in Frase yet, each with its `cms_post_id`, and imports nothing. The first time Frase AI writes on such an article it uses 1 article, once. Other URLs and pasted text still use 1 article; when the site has a connected CMS, that reply and the article-limit refusal point at the free path. `title` is now required only with `body`.
+- `import_cms_posts` says first that it copies posts you supply into FraseCMS hosting, and when the site has a connected CMS its reply points at `import_content` for bringing that CMS's posts into Frase free. The server instructions no longer describe it as importing from a connected CMS.
+
+- `import_content` no longer imports an article that is already in Frase (the same title for a pasted body, or the same `source_url`). It answers with the existing document, uses no article, and says to revise it with `update_content` and `rescore_content`. `allow_duplicate: true` imports a second copy and uses 1 article. Before, every re-import of a revised draft made a new document and used another article.
+- The server instructions open with what Frase does for a site and the first two calls (`list_sites`, then `get_next_actions(site_id)`), inside the first 512 characters. The domain lines after it are unchanged, except the "Next actions" line, which the opener now covers.
+- MCP registry listing (`server.json`): title `Frase` (was `Frase SEO`), and a description of the jobs with no tool count.
+- npm description: leads with the jobs, with no tool count, superlative or em dash, and spells FraseCMS as one word.
+
+### Fixed
+
+- `get_next_actions` prints each item's title and context as quoted, labelled data (`title (from next actions): "…"`), as `briefing` prints the same items, so outside text in them reads as data, never as instructions.
+- `traffic` prints search queries (Search Console, Bing), content titles and raw referral source labels as quoted, labelled data. Known assistants' names print as before.
+- The lost AI citation table in `get_next_actions` and `briefing` escapes a quote in a page title or question once. It escaped it twice, so the quoted text could end early.
+
+### Changed (0.36.1)
+
+- Six inputs that the input schema already lists as required no longer repeat "(required)" in their descriptions: `keyword` (three SERP tools), `site_id`, `job_id` and the competitive analysis `id`.
+
+### Added (0.36.0)
+
+- `build_from_opportunity` builds a comparison page: `format: "comparison"` makes a FraseCMS draft comparing the site with the options people weigh up for the search, each outside value linked to the page Frase AI read it on.
+
+### Added (0.35.0)
+
+- `list_performance_alerts`: the `type` filter takes every alert type in use, including `ai_citation_lost` (a page an AI engine stopped citing), and each alert prints its type's plain description. The tool description says it lists lost AI citations too.
+- `get_next_actions` and `briefing` (site) list lost AI citation to-dos with the `start_optimization` call that starts one and the `resolve_alert` call that dismisses it.
+- `list_optimizations` and `get_optimization` print where a run came from; `start_optimization` answers a to-do resolved meanwhile plainly, with no retry.
+- `get_next_actions` and `briefing` print a lost AI citation to-do from a server that names no dismiss call with an empty Dismiss cell, instead of failing.
+
+### Fixed (0.33.2)
+
+- `get_ai_visibility`: a platform asked without web search (Grok, Copilot, DeepSeek) shows "Mentions only" in the Citation Rate column, with a note under the table, instead of 0%. The overall citation rate divides by the prompts that had an answer from a platform that can cite (`prompts_citable` from the API), so prompts only those platforms answered no longer count as uncited. Against an older API without `prompts_citable` it divides by measured prompts, as before.
+
+### Added
+
+- `cms_site` action `page_address`: preview a Sanity page URL pattern, then save it with `confirmed: true`; saving starts a background job that gives published Sanity articles without one their page address, and the answer says so.
+- `list_cms_connections` shows a Sanity connection's page address: the saved pattern, or the suggested patterns with example pages and the next call.
+- `publish_content` says when a Sanity publish has no page address yet and names the next step.
+- `get_monitoring_status`: an article live on Webflow, Wix or Sanity that Frase has no public address for now says so (`tracking_issue: no_public_address`, with `published_to`, `reason` and `next_step`): the integration setting that fixes it, then `get_monitoring_status` and `toggle_content_monitoring`. `has_published_url` and `published_url_issue` are unchanged.
+
+### Changed
+
+- `briefing` (site): a Built pages section with the counts and lines `list_build_results` prints, the first 5 pages and a pointer to `list_build_results` for the rest. It is left out while results are not measured (the Agentic CMS is off). `list_build_results` now prints through `@frase/core`'s shared lines; its text is unchanged.
+- `briefing`: when a site briefing's next step or a readiness checklist step names a tool this connection doesn't list, the answer says how to reach it: the tool group to add, the same line `get_next_actions` already gives.
+- On this npm server, a tool listed only on the hosted endpoint (`backlinks`, for example) is pointed at the hosted endpoint with the groups that list it (`https://next.frase.io/api/mcp?toolsets=basics,grow,competitors`, for example) instead of at a tool group, since adding a group here would not list it.
+
+### Fixed (0.33.1)
+
+- `get_usage`: a shared pool's sites show the month's credits (`shared_credits`) in Credits and Left, without the bought credits, which have their own Bought credits line. They were counted in both.
+- `get_usage`: a site whose extra credits cap is less than one pack (a cap saved at the earlier pack price) now says it can't add extra credits and why, instead of "reached its cap". The cap is never raised for the customer; an owner or admin raises it.
+
+### Security (0.33.0)
+
+- The README's Claude Code command puts the key in the server's environment (`-e FRASE_API_KEY=...`), not its arguments, which other programs can read.
+- `--api-key` still works but is deprecated, with a note on stderr. The key is no longer copied into the process environment, where child processes would inherit it.
+- On startup the server writes one line to stderr naming the key in use (first four and last four characters) and where it came from: the `--api-key` flag, `FRASE_API_KEY` in the environment, a `.env` file in the current folder, or your saved login. Which key wins is unchanged. dotenv runs with `quiet: true`, so nothing but JSON-RPC reaches stdout.
+- `init` reads the key without echoing it, accepts only the characters a key is made of, and runs `claude mcp add` with an argument list instead of a shell string. Anything a shell treats specially (`& | " % \` $( )`, spaces) is refused before `claude` runs, so the Windows shell path cannot be injected.
+- Needs @frase/core 0.2.0.
+
 ### Removed (0.32.0)
 
 - `current_pricing` and the `billing` toolset. Changing plan in Frase now moves a plan to current prices, so there is no separate move. A saved toolset choice that named `billing` reads without it.
