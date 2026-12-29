@@ -6,6 +6,8 @@
 
 [![npm version](https://img.shields.io/npm/v/@frase/mcp-server.svg)](https://www.npmjs.com/package/@frase/mcp-server)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Frase MCP Server on Glama](https://glama.ai/mcp/servers/frase-io/mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/frase-io/mcp-server)
+[![llms.txt verified: 100/100](https://www.frase.io/api/badge/llms-txt?score=100)](https://www.frase.io/tools/llms-txt-validator)
 
 Connect AI agents to your Frase account. This MCP (Model Context Protocol) server exposes Frase's SEO, AEO/GEO, AI Visibility, FraseCMS, and Frase Answers platform as tools for **Claude, ChatGPT, Codex, Antigravity, Grok Build, Claude Code**, and any MCP-compatible client.
 
