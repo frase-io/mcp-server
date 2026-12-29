@@ -6,8 +6,9 @@
 
 [![npm version](https://img.shields.io/npm/v/@frase/mcp-server.svg)](https://www.npmjs.com/package/@frase/mcp-server)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![llms.txt Verified by Frase](https://www.frase.io/api/badge/llms-txt?score=100)](https://www.frase.io/tools/llms-txt-validator?url=frase.io)
 
-Use Claude to interact with your Frase account. This MCP (Model Context Protocol) server exposes Frase's API as tools that Claude can use to help you with SEO/GEO content creation, research, optimization, AI Visibility tracking, and much more. Works with both Claude Desktop and Claude Code.
+Use Claude, ChatGPT, Antigravity, Gemini CLI, or any MCP-compatible agent to interact with your Frase account. This MCP (Model Context Protocol) server exposes Frase's closed-loop SEO, GEO, AI Visibility, and Agentic CMS (FraseCMS) platform as safe, draft-by-default tools with deterministic publish-gate rules (`evaluate_rules`), optimistic edit locking, and instant rollback.
 
 ## What is MCP?
 
@@ -18,11 +19,20 @@ Use Claude to interact with your Frase account. This MCP (Model Context Protocol
 Prefer zero setup? Frase runs a hosted MCP server at `https://next.frase.io/api/mcp` (streamable HTTP with OAuth). Clients that support remote MCP servers connect by URL and sign in with your Frase account in the browser. No API key, no local install, and updates ship automatically.
 
 - **Claude.ai / Claude Desktop:** [open the official Frase connector](https://claude.ai/customize/connectors/directory/frase) and connect your Frase account.
+- **ChatGPT:** Add `https://next.frase.io/api/mcp` as a remote MCP app and authenticate via OAuth 2.1.
+- **Antigravity (`agy`):**
+
+```bash
+agy mcp add frase https://next.frase.io/api/mcp
+```
+
 - **Claude Code:**
 
 ```bash
 claude mcp add --transport http frase https://next.frase.io/api/mcp
 ```
+
+- **Any AI Agent (1-Fetch Setup Runbook):** Point your agent at [`https://www.frase.io/setup.md`](https://www.frase.io/setup.md) for full OAuth 2.1, CLI, and draft-by-default safety instructions.
 
 The options below run the server locally over stdio with an API key.
 
