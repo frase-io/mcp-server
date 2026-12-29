@@ -5,7 +5,7 @@ startCommand:
     properties:
       FRASE_API_KEY:
         type: string
-        description: "Your Frase API key from Settings > API (https://next.frase.io/settings/api)"
+        description: "Your Frase API key from Settings > API (https://next.frase.io/settings/api-keys)"
     required:
       - FRASE_API_KEY
   commandFunction: |-
