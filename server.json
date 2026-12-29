@@ -3,8 +3,8 @@
   "name": "io.frase/mcp-server",
   "title": "Frase",
   "description": "Research, write and publish on FraseCMS. Track AI visibility and traffic. Get ranked next steps.",
-  "version": "0.36.1",
-  "websiteUrl": "https://frase.io/agents",
+  "version": "0.38.10",
+  "websiteUrl": "https://www.frase.io/features/mcp",
   "repository": {
     "url": "https://github.com/frase-io/mcp-server.git",
     "source": "github"
@@ -19,16 +19,21 @@
     {
       "registryType": "npm",
       "identifier": "@frase/mcp-server",
-      "version": "0.36.1",
+      "version": "0.38.10",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "FRASE_API_KEY",
-          "description": "Your Frase API key from Settings > API (https://next.frase.io/settings/api-keys)",
+          "description": "Your Frase API key from Settings > API Keys (https://next.frase.io/settings/api-keys). Required for stdio/CI unless signed in with frase login; not needed for hosted OAuth.",
           "isRequired": true,
           "isSecret": true
+        },
+        {
+          "name": "FRASE_MCP_TOOLSETS",
+          "description": "Comma-separated tool groups to list (default: basics,grow). Groups: basics, grow, improve, search_console, audits, competitors, ai_visibility, rules, library, site_setup, automation, or all. Hosted remote accepts ?toolsets=<groups> on https://next.frase.io/api/mcp.",
+          "isRequired": false
         },
         {
           "name": "FRASE_API_URL",

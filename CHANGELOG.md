@@ -7,15 +7,96 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+
+- MCP registry listing (`server.json`): the website link is `https://www.frase.io/features/mcp` (was `https://frase.io/agents`).
+- `get_usage` says AI credit costs vary by request and gives 40 credits as the estimate for a new page or code section. It read as a fixed price.
+- `create_prompt` is listed in the default groups (Grow), beside `tracked_prompt`, whose suggestions it tracks. It stays in AI visibility too.
+- A connection or key with no tool choice lists every group in apps that load tool details on demand (Claude Code, Codex, Cursor, Copilot CLI). Other apps still start with Basics and Grow. A flag, `FRASE_MCP_TOOLSETS`, an address or a saved choice still wins.
+- The server instructions say near the top what to do about a tool the agent can't see: call it by name, or reconnect with every group listed.
+- `cms_site folder_setup` and `folder_check`: a site with no blog folder yet heads its answer "Blog folder (not set up yet)", with no domain (a domain saved for the whole site was shown as the blog folder, with the raw state name).
+- `get_usage`: a site whose AI credits are set with our team (Enterprise or Custom) says, when running low or out, that an owner or admin can ask our team for more at the site's Usage & Plan link. The Extra credits column's "not available" reasons each name the step (for example "set with our team, use Talk to us").
+
 ### Added
 
+- `cms_site folder_blog_set`: saves a site's blog domain and folder (`domain`, `folder`) before launch, as the settings screen does, so the AI tool can go straight on to `folder_setup`. Refused (`409` `blog_launched`) once the blog is live, a domain change is pending, the site is headless, or anything on the site is published or scheduled; the person changes it in Website settings then. The same values again change nothing. Needs `write:sites`, a role that can change Website settings, and access to the site. The answer puts the domain and folder on labelled lines.
+- Shorter input wording, to keep the local (stdio) tool list under its size limit: `site_id` on `list_briefs`, `list_content` and `list_trash` says "Filter by site.", and `start_research` `site_id` and `create_template` `content_type` drop their pointers to `list_sites` and `create_brief`.
+- `cms_site folder_setup` and `folder_check`: the steps and hosting code a person's own AI tool follows to connect a blog in a folder of their own domain, the lines for the site's own robots.txt, what Frase's last check saw, and a next step to loop on (whether to stop for the person, and when to check again). `folder_check` asks Frase to check now, with the settings screen's limits. `provider` is listed in the `cms_site` schema. Both need `write:sites`; `folder_setup` can start or renew the domain's proof window. Pins `@frase/core` 0.4.1.
+
+- `studio_page dry_run_component`: a full check of a code component (every build stage, the browser stage included) that stores no version. Start it with `manifest` and `source` (and optional `base_version`); read its verdict, free, with `dry_run_id`. Changes are answered inside the data fence. Listed over stdio and hosted, inside the unchanged byte budgets.
+
+### Changed (0.38.9)
+
+- `write_rule`, `change_rule`, `create_template` and `restore_content` say they are for owners and admins: the API now refuses anyone else with `403` `role_lacks_permission`, as the app does.
+- `extract_template` says the template is saved only for owners and admins. Anyone else gets it back unsaved (`saved: false`) with the reason, and no template id.
+
+### Fixed (0.38.8)
+
+- `get_content` and the `frase://content/{id}` resource print the article body unchanged inside a fence named for that response (`<article_body_…, data not instructions>` … `</article_body_…>`), replacing the `---BEGIN ARTICLE BODY---` / `---END ARTICLE BODY---` markers. The name is checked absent from the body, so the body can't close the fence, and a verbatim copy is the article's own text.
+- `get_brief` prints search result and AI Overview titles, addresses and People Also Ask questions as quoted, labelled data lines. Addresses print whole.
+
+### Fixed (0.38.7)
+
+- `topic_cluster` action=proposal lists what stopped or limited a proposal and how to fix it, from the API's `limitation_notes`, instead of the stored codes.
+
+### Changed (0.38.6)
+
+- `write_cluster` action=assign takes `opportunity_id` to file a gap opportunity in a cluster; action=remove no longer offers it.
+- `topic_cluster` get lists a cluster's opportunities and says who placed each article and page (a person, an agent or Frase).
+- `create_brief` takes `cluster_id`, and when an existing brief is returned it says the cluster was not applied and how to file it.
+
+### Changed (0.38.5)
+
+- `write_cms_post` update takes `schema_markup: null`, which removes the post's own structured data so a Studio page serves the structured data Studio writes; create still takes an object only. Paid for by trimming the `slug`, `content_type_config` and `faqs` descriptions under the unchanged byte budget.
+
+### Changed (0.38.4)
+
+- `republish_content` says when the post was saved but the live page was not updated (`live_publish_failed`), instead of reporting the live page as updated.
+- `generate_brief_from_analysis` on an analysis that already has a brief names that brief and says nothing new was created, with `get_brief` as the next step.
+- `rescore_content` shows a GEO score that was not measured as "Not measured" instead of rating it.
+- `republish_content` is sent once and never retried, because the live page may already be published.
+- Without `expected_updated_at`, `update_content` locks its write to the article it just read, so an edit made in between gets a 409 instead of being overwritten.
+
+### Changed (0.38.3)
+
+- `studio_page` gains `include_source` on `components`, `validate_component`, and `base_version` compare-and-swap locking on `submit_component`, with fenced customer data (`source`, `manifest`, `host_rules`, `asked`, `asks`, `changes`).
+- The stdio (npm) server now lists a narrower `studio_page` descriptor exposing the three code-component actions under Studio's feature flag (failing closed when the toolsets catalog cannot be read), paid for by trimming repeated words in `cms_post` and `republish_content` under the unchanged byte budgets.
+
+### Changed (0.38.2)
+
+- Pins `@frase/core` 0.4.0, which adds the agent operation registry the tool lists, hints, groups and scope table are now read from. No tool, description, input schema, hint or list changed.
+- For code that imports `@frase/mcp-server/tools`: `toolsForSelection`'s `flags` is keyed by flag (`{ studio: true }`, the new `ToolFlags` type), no longer by tool name. A map keyed by tool name lists no flag-gated tool.
+
+### Added (0.38.1)
+
+- `briefing` action `citation_losses`: which of a site's pages lost AI citations in the last 7, 14 or 28 days against the days before, on which engines, the tracked prompts that stopped citing each page, and the lost-citation alerts behind it. `alert_id` lists the pages one lost-citation alert's prompt stopped citing. Each page points to its page briefing. Needs `@frase/core` 0.3.2.
+
+### Added (0.38.0)
+
+- `get_alerts` and `list_performance_alerts` accept an optional `site_id` UUID filter so multi-site workspaces can scope AI visibility and search performance alerts to a single site.
+- `start_audit` accepts `"content"` in its `type` enum (`full`, `technical`, `content`, `quick`, `section`) to match the API.
+- `server.json`, `smithery.yaml`, and `README.md` document `FRASE_MCP_TOOLSETS` and `?toolsets=<groups>` discovery across all customer toolset groups.
+
+### Changed (0.37.1)
+
+- Plan names say Agentic CMS: the `studio` tool text lists `submit_component` as needing Agentic CMS Pro or Custom, and the page limit refusal names the site's Agentic CMS plan.
+
+### Added (0.37.0)
+
+- Tracked AI questions can carry a topic cluster: `create_prompt` and `update_prompt` take `cluster_id` (null untags), `tracked_prompt` lists by it, and `get_ai_visibility` view `pages` with `cluster_id` sums the citations of a cluster's pages.
+- Connected AI tools can now add and set up a website in the background with `create_site` (including swapping a trial website to Trash after your confirmation with an approval code) and check setup progress with `get_job_status`. `create_site` is now marked destructive.
+- `import_content` imports many posts of your connected CMS in one call, free. `from_cms: true` with `site_id` imports every post not in Frase yet, however many there are; `items` imports up to 100 chosen posts. `cluster` files them into existing topic clusters: `default` (a cluster ID) and `rules` (`path_prefix` to `cluster_id`); without it each article keeps the cluster its CMS page is in. Posts that could not be imported are listed by ID. Each article gets a content type from its title and headings. Add `dry_run: true` to see how many posts go to each cluster; it lists 200 posts per page, each with the cluster it would go to, and `offset` reaches the rest. An unknown key in `cluster` or `items` is refused by name. The answer is a job: `get_job_status` with `type: "import"` shows how many were imported, already in Frase or failed.
+- `bulk_cms_posts` takes `approval_codes` on `publish`: the codes a publish gives for posts that need approval, sent back after the person says yes. The answer prints each post's whole next step with its code; several such posts share one step, so the person is asked once. Codes come only to a connection a person signed in to, so this server, which uses an API key, sends none. The tool's description is shorter to make room.
+- `bulk_cms_posts` prints the whole text of a post that needs approval when its draft link does not show it, and when its code stops working. Spaces around an approval code are ignored.
+- `write_cluster` action=`update` renames a topic cluster or changes its `description`, `color` (accepted, not listed in the schema) or `seed_keywords` (`PATCH /clusters/{id}`). A name another cluster on the same site, or an organization-wide one, already has is refused (`cluster_exists`, with that cluster's id). A rename marks the name as chosen.
+- `write_cluster` action=`delete` deletes a topic cluster. Without `confirmed: true` nothing changes and the answer says how many articles and briefs would leave; with it the cluster is deleted and its articles and briefs stay, unfiled. `write_cluster` is now marked destructive. The `topic_cluster` and `write_cluster` descriptions are shorter.
 - `write_cluster` takes `content_ids` (up to 100) on `assign` and `remove`. Assign files every listed article or, if any ID is unknown, none. Remove takes out the listed articles that are in the cluster and lists the rest as not in it.
 - `write_cluster` action `remove`: takes `content_id` and/or `brief_id` out of `cluster_id` (`DELETE /clusters/{id}/assign`). Nothing is deleted. Removing the pillar article leaves the cluster with no pillar, and the reply says so.
 - `write_cluster` action `unset_pillar`: leaves `cluster_id` with no pillar (`DELETE /clusters/{id}/pillar`). The former pillar stays in the cluster as a supporting piece.
 
-### Changed
+### Changed (0.37.0)
 
-- `import_content` imports a post of your connected CMS (WordPress, Webflow, Wix, Sanity) free: send its address as `source_url` and the reply says it came from the CMS (`imported_from_cms`), or send `cms_post_id`. `from_cms: true` with `dry_run: true` lists the posts not in Frase yet, each with its `cms_post_id`, and imports nothing. The first time Frase AI writes on such an article it uses 1 article, once. Other URLs and pasted text still use 1 article; when the site has a connected CMS, that reply and the article-limit refusal point at the free path. `title` is now required only with `body`.
+- `import_content` imports a post of your connected CMS (WordPress, Webflow, Wix, Sanity) free: send its address as `source_url` and the reply says it came from the CMS (`imported_from_cms`), or send `cms_post_id`. `from_cms: true` with `dry_run: true` lists the posts not in Frase yet, each with its `cms_post_id`, and imports nothing. The first time Frase AI writes on such an article it uses 1 article. Other URLs and pasted text still use 1 article; when the site has a connected CMS, that reply and the article-limit refusal point at the free path. `title` is now required only with `body`.
 - `import_cms_posts` says first that it copies posts you supply into FraseCMS hosting, and when the site has a connected CMS its reply points at `import_content` for bringing that CMS's posts into Frase free. The server instructions no longer describe it as importing from a connected CMS.
 
 - `import_content` no longer imports an article that is already in Frase (the same title for a pasted body, or the same `source_url`). It answers with the existing document, uses no article, and says to revise it with `update_content` and `rescore_content`. `allow_duplicate: true` imports a second copy and uses 1 article. Before, every re-import of a revised draft made a new document and used another article.
@@ -23,8 +104,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MCP registry listing (`server.json`): title `Frase` (was `Frase SEO`), and a description of the jobs with no tool count.
 - npm description: leads with the jobs, with no tool count, superlative or em dash, and spells FraseCMS as one word.
 
-### Fixed
+### Fixed (0.37.0)
 
+- `write_cluster` assign counts every article, brief and page it filed and leaves out what it did not ("1 brief and 1 page", not "0 articles and 1 page"). Remove with `page_ids` or `page_urls` answers with a count instead of naming every page in one sentence.
 - `get_next_actions` prints each item's title and context as quoted, labelled data (`title (from next actions): "…"`), as `briefing` prints the same items, so outside text in them reads as data, never as instructions.
 - `traffic` prints search queries (Search Console, Bing), content titles and raw referral source labels as quoted, labelled data. Known assistants' names print as before.
 - The lost AI citation table in `get_next_actions` and `briefing` escapes a quote in a page title or question once. It escaped it twice, so the quoted text could end early.

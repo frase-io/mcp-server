@@ -1,98 +1,95 @@
 ---
 name: frase-playbook-automation
-description: Automate multi-step content workflows using Frase playbooks, templates, and content rules to chain research to publish with quality gates. Works via MCP or CLI.
+description: "Automate multi-step content workflows using Frase playbooks, templates, and content rules with tiered autonomy, upfront usage checks before uncancellable runs, and strict rule-gated publish safety. Works via MCP or CLI."
 ---
 
-# Frase Playbook Automation
+# Frase Playbook Automation: Tiered Autonomy & Governance Gates
 
-This skill teaches you how to automate content workflows using Frase's playbooks, templates, and content rules, chaining multi-step operations with quality gates and human review points.
+This skill teaches you how to combine Frase **content rules**, **templates**, and **playbooks** to scale content production safely without burning uncancellable credits or publishing unreviewed slop.
 
-**Works with:** Frase MCP server (`@frase/mcp-server`) OR Frase CLI (`@frase/cli`)
+**Works with:** Frase MCP server (`@frase/mcp-server`) OR Frase CLI (`@frase/cli`).
+
+## Tool Availability
+
+- **Requires `?toolsets=automation` (or `FRASE_MCP_TOOLSETS=basics,grow,automation`), NOT in default `basics,grow`:** `content_playbook`, `playbook_run`, `content_template`, `create_template`, `extract_template`, `list_webhooks`, plus hosted-only `write_webhook`, `get_webhook`, `delete_webhook`.
+- **Requires `?toolsets=rules` (or `FRASE_MCP_TOOLSETS=basics,grow,rules`), NOT in default `basics,grow`:** `rule_set`, `write_rule`, `change_rule`.
+- **Default (`basics` + `grow`, always listed):** `list_sites`, `get_usage`, `evaluate_rules`, `update_brief`, `publish_content`, `write_cms_post`, `bulk_cms_posts`.
+- **Fallback rule:** Standard MCP clients validate calls against `tools/list`. If `content_playbook`, `playbook_run`, or `rule_set` is not listed in your session, ask the user to connect with `?toolsets=automation,rules` (for example `https://next.frase.io/api/mcp?toolsets=grow,automation,rules` or `FRASE_MCP_TOOLSETS=basics,grow,automation,rules`) rather than guessing or failing silently. Standalone `evaluate_rules` is always available in default `grow`.
 
 ## Prerequisites
 
-- Frase MCP server connected OR `frase` CLI installed (`npx @frase/cli`)
-- `FRASE_API_KEY` environment variable set (get from https://next.frase.io/settings/api-keys), or run `frase login` once
-- A Frase site with content (check: `list_sites` / `frase sites list`)
+- Frase MCP server connected with `?toolsets=automation,rules` OR `frase` CLI installed (`npx @frase/cli`).
+- For stdio/CLI: `FRASE_API_KEY` set (from https://next.frase.io/settings/api-keys) or signed in via `frase login`.
+- Target `site_id` confirmed via `list_sites`.
 
-## Concepts
+## Tiered Autonomy Model (How 0.1% Teams Scale Without Shipping Slop)
 
-### Playbooks
-Multi-step workflow chains, for example research → brief → generate → human review → rule check. Steps run sequentially, passing outputs between them via `{{outputs.briefId}}`. A playbook run may create research, briefs, articles, images or optimizations and auto-apply content changes.
+Never turn on blind end-to-end auto-publishing across an entire site. Operate in three deliberate tiers:
 
-### Templates
-Structured blueprints for briefs: section definitions, boilerplate blocks, field defaults, word count targets. Ensure consistent content structure across articles.
+1. **Tier 1 (Default: Draft-First):** Every new playbook or template workflow ends in a draft (`status: "draft"`) or a `human_review` pause plus `evaluate_rules`. Humans verify hook, proof, and positioning before anything goes live.
+2. **Tier 2 (Earned Rule-Gated Automation):** Graduate specific repeatable workflows (for example structured freshness updates on proven pages) to tighter automation only after multiple consecutive clean runs backed by strict error-severity `rule_check` gates.
+3. **Tier 3 (Permanently Human-Approved):** Pricing pages, legal/compliance statements, competitor comparisons, customer claims, and core product landing pages **permanently** keep a `human_review` step and explicit human publish approval.
 
-### Content Rules
-Quality gates with 9 condition types: score thresholds (SEO/GEO), term compliance (brand terminology), word count, meta tags, link counts, section requirements, regex patterns, competitor mention filters, and verify chip limits.
+## Core Concepts
 
-### Rule Sets
-Groups of rules applied together. The app allows at most 3 enabled rule sets at a time. Evaluate content against all rules in a set before publishing.
+- **Playbooks:** Multi-step workflow chains (for example research -> brief -> `human_review` -> generate -> `rule_check`) passing outputs via `{{outputs.briefId}}` and `{{outputs.contentId}}`. Playbook runs may create research, briefs, articles, images, or optimizations and consume plan allowance.
+- **Templates:** Structured brief blueprints (sections, boilerplate, word targets, field defaults) extracted from proven winners (`extract_template`).
+- **Content Rules & Rule Sets:** Up to 3 enabled rule sets at once, enforcing 9 condition types (`score_threshold`, `term_compliance`, `verify_chips`, `word_count`, `meta_required`, `link_count`, `section_required`, `regex_pattern`, `competitor_filter`). Error-severity failures block publishing across every surface (`422 rules_blocked`).
 
 ## Workflow
 
-### Step 1: Set Up Content Rules
-
-Define quality standards your content must meet before publishing.
+### Step 1: Configure Content Rules (`?toolsets=rules`)
 
 **Via MCP:**
 ```
-1. Use `rule_set` with action `list` to see existing rule sets
-2. Use `rule_set` with action `get` and `rule_set_id` to inspect a specific rule set's rules and configuration
-3. Use `evaluate_rules` to check content against a rule set
-4. Rule sets and rules can be created via MCP (`write_rule` with action `create_set`, `write_rule` with action `create`), the CLI, or the Frase UI
-5. Rule types (condition_type values):
-   - score_threshold: minimum SEO/GEO/EEAT score (config: {"scoreType":"seo","operator":">=","threshold":70})
-   - term_compliance: brand terminology (never/avoid terms)
-   - verify_chips: cap unverified-claim markers
-   - word_count: min/max word count
-   - meta_required: require title, description, etc.
-   - link_count: min internal/external links
-   - section_required: required headings
-   - regex_pattern: custom pattern matching (matches the stored text, so markdown patterns like `^#` do not match a CMS post's HTML)
-   - competitor_filter: block competitor brand mentions
+1. Call `rule_set` (`action: "list"`) to inspect existing rule sets, and `rule_set` (`action: "get"`, `rule_set_id`) to inspect individual rules.
+2. Create or update rules with `write_rule` (`action: "create_set"`, `"create"`) and `change_rule`.
+   - `score_threshold`: e.g. `{"scoreType":"seo","operator":">=","threshold":70}` (or `geo` / `eeat`)
+   - `term_compliance`: enforces Brand Hub never/avoid terms
+   - `verify_chips`: caps unverified-claim markers
+   - `word_count`, `meta_required`, `link_count`, `section_required`, `competitor_filter`
+   - `regex_pattern`: matches stored text as-is (Markdown patterns like `^#` do not match stored CMS post HTML)
 ```
 
 **Via CLI:**
 ```bash
 frase rules list
-frase rules set create "Blog Quality Standards"
-frase rules create --name "SEO >= 70" --condition-type score_threshold --config '{"scoreType":"seo","operator":">=","threshold":70}'
+frase rules set create "Commercial Quality Gate"
+frase rules create --name "GEO >= 70" --condition-type score_threshold --config '{"scoreType":"geo","operator":">=","threshold":70}'
 frase rules set add-rule --set-id <set-id> --rule-id <rule-id>
 ```
 
-### Step 2: Create or Choose a Template
+### Step 2: Inspect, Extract, and Preview Templates (`?toolsets=automation`)
 
-Templates ensure consistent content structure.
+Extract templates from **proven revenue/conversion winners** rather than inventing abstract outlines:
 
 **Via MCP:**
 ```
-1. Use `content_template` with action `list` to see available templates
-2. Use `content_template` with action `apply` and `template_id` to read a template's resolved outline, field defaults and boilerplate. It changes nothing. Add `brief_id` to see what applying would change; that returns a `preview_token`
-   To attach it, call `update_brief` with `template_id`, that `preview_token` and, to swap the outline, `replace_outline`. (`create_brief` itself takes no template)
-3. Or use `extract_template` from an existing high-performing brief to reuse its structure
+1. Call `content_template` (`action: "list"`) to inspect existing templates.
+2. Call `content_template` (`action: "apply"`, `template_id`, optional `brief_id`) to preview the resolved outline and boilerplate without mutating anything; passing `brief_id` returns a `preview_token`.
+3. Attach the previewed template to a brief with `update_brief` (`template_id`, `preview_token`, optional `replace_outline`). (`create_brief` itself does not take a template.)
+4. Or call `extract_template` from a high-performing brief or article to turn its winning structure into a reusable template.
 ```
 
 **Via CLI:**
 ```bash
 frase template list
 frase template get <template-id>
-frase template extract --brief-id <brief-id>   # create template from existing brief
+frase template extract --brief-id <brief-id>
 ```
 
-### Step 3: Create a Playbook
+### Step 3: Inspect Existing Playbooks (`?toolsets=automation`, Read-Only)
 
-Chain multiple steps into an automated workflow.
+`content_playbook` is **read-only** (`list`, `get`, `run_status`). New playbooks and step definitions are created or edited in the Frase web app.
 
 **Via MCP:**
 ```
-1. Use `content_playbook` with action `list` to see existing playbooks
-2. Use `content_playbook` with action `get` and `playbook_id` to review a playbook's steps
-3. A playbook step is one of three types:
-   - tool: runs a Frase tool (for example research, create a brief, generate content, optimize)
-   - rule_check: evaluates the content against a rule set (or every enabled set)
-   - human_review: pauses for human approval
-4. Steps chain via output references: {{outputs.briefId}}, {{outputs.contentId}}
+1. Call `content_playbook` (`action: "list"`) to see available playbooks.
+2. Call `content_playbook` (`action: "get"`, `playbook_id`) to inspect every step before running:
+   - `tool` steps (research, brief, generate, optimize)
+   - `rule_check` steps (evaluates against a rule set or all enabled sets)
+   - `human_review` steps (pauses for explicit human approval)
+   - `onFail` behavior (`retry_previous` up to `maxRetries`, `stop`, or `continue`)
 ```
 
 **Via CLI:**
@@ -101,80 +98,44 @@ frase playbook list
 frase playbook get <playbook-id>
 ```
 
-### Step 4: Run the Playbook
+### Step 4: Check Usage, Confirm Scope, Then Run Playbook (`?toolsets=automation`)
 
-**Via MCP:**
+**Ironclad cost & safety gate:** Starting a playbook run spends credits/article allowance and **cannot be cancelled via MCP** (cancellation is CLI-only via `frase playbook cancel`).
+
+1. **Always call `get_usage` first** to inspect remaining credits, articles, and research allowance.
+2. Show the user: playbook name, every step it will execute (from `content_playbook` `action: "get"`), target `topic` or `content_id`, and expected allowance impact.
+3. Wait for **explicit user confirmation** before calling `playbook_run` (`action: "start"`).
+4. Only after confirmation:
 ```
-1. Use `playbook_run` with action `start` and:
-   - playbook_id: the playbook to execute
-   - topic: the target keyword or topic (optional)
-   - content_id: existing content ID to run against, e.g. for optimization playbooks (optional)
-2. Poll `content_playbook` with action `run_status` (with `playbook_id` and `run_id`) for progress
-3. Each step completes before the next begins
-4. Human review steps pause until approved
-5. If a step fails, its onFail setting decides what happens:
-   - "retry_previous": go back and retry the previous step (up to maxRetries; not allowed on the first step)
-   - "stop": halt the playbook
-   - "continue": carry on to the next step
+- Call `playbook_run` with `action: "start"`, `playbook_id`, and `topic` + `site_id` (required for brief-creating playbooks without `content_id`) or `content_id`.
+- Poll `content_playbook` with `action: "run_status"` (`playbook_id`, `run_id`) to track each step.
+- When a `human_review` step pauses, present the generated artifact, scores, and rule results to the user, and call `playbook_run` (`action: "resume"`, `playbook_id`, `run_id`, `input`) only with their explicit decision.
 ```
 
 **Via CLI:**
 ```bash
 frase playbook run <playbook-id> --topic "keyword research tools"
-frase playbook status <run-id> --playbook-id <playbook-id>             # poll progress
-frase playbook status <run-id> --playbook-id <playbook-id> --compact   # short status for polling
+frase playbook status <run-id> --playbook-id <playbook-id> --compact
+frase playbook input <run-id> --playbook-id <playbook-id> --approved
+frase playbook cancel <run-id> --playbook-id <playbook-id>   # CLI-only cancellation
 ```
 
-### Step 5: Monitor and Iterate
-
-**Via MCP:**
-```
-1. Use `content_playbook` with action `run_status` (with `playbook_id` and `run_id`) to check each step's outcome
-2. Review any rule failures; they indicate content quality issues
-3. Use `playbook_run` with action `resume` (with `playbook_id`, `run_id` and `input`) to respond to human review steps or provide required input
-4. Note: Cancelling runs is available via CLI (`frase playbook cancel`) but not via MCP
-```
-
-**Via CLI:**
-```bash
-frase playbook status <run-id> --playbook-id <playbook-id>
-frase playbook input <run-id> --playbook-id <playbook-id> --approved   # answer a human review step
-frase playbook cancel <run-id> --playbook-id <playbook-id>
-```
-
-### Step 6: Evaluate Content Against Rules (Standalone)
-
-You can evaluate any content against rules without running a full playbook:
-
-**Via MCP:**
-```
-1. Use `evaluate_rules` with content_id (rule_set_id optional: omit to evaluate
-   every enabled set; post_id and raw text are also accepted)
-2. Review pass/fail per rule: a "fail" means publishing would refuse (rules_blocked)
-3. Fix error-severity failures before publishing; warning-only refusals accept
-   force (force: true on publish_content / write_cms_post, --force on the CLI)
-```
-
-**Via CLI:**
-```bash
-frase rules evaluate --content-id <id>          # --set-id optional
-frase rules evaluate --post <post-id>
-frase rules evaluate --file draft.html --site-id <site-id>
-```
-
-## Example Playbook Flow
+### Step 5: Standalone Rule Gate & Safe Publishing (Default `grow`)
 
 ```
-Research → Brief → Review brief (human) → Generate → Quality check (rule_check)
-                                                          │
-                       on failure, onFail "retry_previous" goes back one step (up to maxRetries)
+1. Call `evaluate_rules` with `content_id` (or `post_id` or raw text + `site_id`; omit `rule_set_id` to evaluate all enabled sets).
+2. Fix every error-severity failure (`rules_blocked`) before proposing publish.
+3. Before publishing any resulting article, CMS post, or FraseCMS page:
+   - **Step A (Read-only preview BEFORE asking):**
+     - Articles: call `publish_content` with `preview: true` (dry run).
+     - FraseCMS posts: call `cms_post` (`action: "get"` or `"preview"`) plus `evaluate_rules` (`bulk_cms_posts` with `action: "publish"` is NOT a preview and immediately publishes any unheld post on the first call).
+     - FraseCMS pages: call `studio_page` with `action: "preview"` and `action: "review"`.
+   - **Step B (Explicit human consent):** Show the user scores, preview link, planned URL, and all rule warnings, and wait for an explicit human **"yes"** in the conversation.
+   - **Step C (Publish ONLY after explicit "yes"):** Call `publish_content` (without `preview: true`), `bulk_cms_posts` (`action: "publish"`, handling any `review_required` -> `approval_codes` follow-up for held posts), or `studio_publish` with `confirmed: true` (and `preview_facts` when returned).
+   - **Ban silent `force: true`:** Never pass `force: true` on `publish_content`, `bulk_cms_posts`, or `studio_publish` unless you showed every warning-level rule violation and the user explicitly approved overriding them. (`force: true` never bypasses `review_required` / `approval_codes` on `bulk_cms_posts`.)
 ```
 
-## Key Principles
+## Compounding Loop Handoffs
 
-1. **Rules before publishing**: the platform enforces this server-side: every publish surface (editor, API, MCP, CLI, scheduled) refuses error-severity rule failures with `rules_blocked`. Playbook `rule_check` steps evaluate mid-pipeline; warnings pass a step unless its "When a warning fires" setting is "Stop the run"
-2. **Templates for consistency**: reuse templates across similar content types
-3. **Extract from winners**: create templates from your best-performing content
-4. **Human review for high-stakes**: add review gates for commercial and legal content
-5. **Start simple**: begin with 3-4 step playbooks, add complexity as needed
-6. **Monitor run failures**: failed steps reveal process issues to fix
+- **Upstream:** Winning page structures from `frase-content-pipeline` / `frase-site-briefing` (`extract_template`) and brand standards from `brand`.
+- **Downstream:** Safe publishing in `frase-cms-publishing` and ongoing quality/decay verification in `frase-content-optimization` / `frase-ai-visibility`.

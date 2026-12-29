@@ -1,174 +1,157 @@
 ---
 name: frase-content-pipeline
-description: "End-to-end content workflow using Frase: research, brief, generate, optimize, publish, and monitor AI visibility. Works via MCP tools or CLI."
+description: "End-to-end 0.1% content pipeline using Frase: brand grounding, anti-cannibalization, single-pass research, Information Gain brief guardrails, generation, revision, 6-point self-audit, rule-gated publish preview, and AI visibility tracking. Works via MCP or CLI."
 ---
 
-# Frase Content Pipeline
+# Frase Content Pipeline: Research to Revenue-Grade Publish
 
-This skill teaches you the correct end-to-end content workflow using Frase. Follow these steps in order for best results.
+This skill runs Frase's full content lifecycle like a top-0.1% Head of Growth: commercial intent first, zero cannibalization, zero AI slop, real AEO/GEO citation mechanics, and ironclad publish safety gates.
 
-**Works with:** Frase MCP server (`@frase/mcp-server`) OR Frase CLI (`@frase/cli`)
+**Works with:** Frase MCP server (`@frase/mcp-server`) OR Frase CLI (`@frase/cli`).
+
+## Tool Availability
+
+- **Default (`basics` + `grow`, listed out of the box):** `list_sites`, `brand`, `list_content`, `list_cms_posts`, `studio_page` (hosted), `start_research`, `research_session`, `analyze_serp`, `get_search_intent`, `create_brief`, `get_brief`, `get_brief_status`, `update_brief`, `generate_content`, `get_content`, `get_content_status`, `content_revision` (hosted), `rescore_content`, `evaluate_rules`, `list_cms_connections`, `publish_content`, `tracked_prompt`, `create_prompt`, `get_ai_visibility`, `get_job_status`.
+- **Requires `?toolsets=competitors`:** `analyze_competitors` (only if `start_research` leaves a specific competitor gap).
+- **Requires `?toolsets=improve`:** `start_optimization`, `get_optimization`, `resolve_optimization`, `generate_hero_image`, `toggle_content_monitoring`.
+- **Requires `?toolsets=ai_visibility`:** `get_insights`, `answers_questions`.
+- **Fallback rule:** If a tool is not listed in your session, tell the user the exact `?toolsets=` group to enable (for example `https://next.frase.io/api/mcp?toolsets=grow,improve,ai_visibility` or `FRASE_MCP_TOOLSETS=basics,grow,improve,ai_visibility`), or use the default-listed alternative (`content_revision` instead of `start_optimization` for Frase articles; `start_research` + `research_session` instead of `analyze_competitors`) rather than guessing or failing silently.
 
 ## Prerequisites
 
-- Frase MCP server connected OR `frase` CLI installed (`npx @frase/cli`)
-- `FRASE_API_KEY` environment variable set (get from https://next.frase.io/settings/api-keys), or run `frase login` once
-- A Frase site created (check: `list_sites` / `frase sites list`)
+- Frase MCP server connected OR `frase` CLI installed (`npx @frase/cli`).
+- For stdio/CLI: `FRASE_API_KEY` set (from https://next.frase.io/settings/api-keys) or signed in via `frase login`.
+- Target `site_id` confirmed via `list_sites`.
+
+## Non-Negotiable Pre-Write Mandate
+
+Before creating any brief or URL:
+
+1. **Commercial intent check:** Confirm the topic serves pipeline or high-intent buyer demand (comparison, `alternatives`, migration, use case, pricing, integration, or unanswered buyer question). Do not default to generic top-of-funnel glossary fluff while commercial gaps exist.
+2. **Load brand voice & verified facts:**
+   - Call `brand` (`action: "context"`, `site_id`; CLI `frase brand context --site-id <id>`) to load tone, positioning, and terminology rules before outlining; later pass your draft body to `brand` (`action: "terminology"`, `text`, `site_id`; CLI `frase brand terminology --text "..." --site-id <id>`) to check for banned terms.
+   - On FraseCMS sites, call `studio_page` (`action: "facts"`, `site_id`) so every product claim uses verified business facts.
+3. **Prevent keyword cannibalization:**
+   - Check `list_content`, `list_cms_posts` (`site_id`), and on FraseCMS `studio_page` (`action: "list"`, `site_id`).
+   - If a live URL already targets this query or intent, **upgrade or consolidate that URL** (switch to `frase-content-optimization`) instead of creating a competing sibling.
 
 ## Workflow
 
-### Step 1: Research Before Writing
+### Step 1: Single-Pass Research (No Redundant Research Burn)
 
-**Never skip research.** Always start with SERP analysis before creating content.
+Call `start_research` **once** and reuse its `research_session_id` in Step 2. Do not run `start_research`, `analyze_serp`, `get_search_intent`, and `analyze_competitors` in Step 1 and then start a second `start_research` in Step 2.
 
 **Via MCP:**
 ```
-1. Use `start_research` with `query` and `site_id` (both required) to gather AI-powered insights.
-   For a non-English or local market also pass `language`, `country` and, if needed, `location_code`
-2. Use `analyze_serp` with your target keyword to see what ranks
-3. Use `get_search_intent` to understand query intent (informational, transactional, etc.)
-4. Use `analyze_competitors` with the keyword to see the top-ranking pages (pass your own page as the first `urls` entry to see how it ranks against them)
+1. Call `start_research` ONCE with `query` and `site_id` (required). For non-English or regional markets, pass `language`, `country`, and `location_code`.
+2. Poll `get_job_status` (`type: "research"`) until complete.
+3. Call `research_session` with `action: "get"` and the `research_session_id` to inspect findings, competitor coverage, questions, and sources.
+4. Only call supplemental `analyze_serp` or `get_search_intent` if a specific SERP or intent detail is still missing after inspecting the research session.
 ```
 
 **Via CLI:**
 ```bash
-frase research start "your topic"
-frase serp analyze "target keyword"
-frase serp intent "target keyword"
-frase serp competitors "target keyword" --url "https://yoursite.com/page"
+frase research start "your topic" --site-id <id>
+frase research get <research-session-id>
 ```
 
-Research tells you what topics to cover, what questions to answer, and what angle will differentiate your content.
+### Step 2: Build an Information Gain Brief (Never Match SERP Average)
 
-### Step 2: Create a Brief (Don't Write from Scratch)
+Hitting a 75+ SERP score is a **floor, never the finish line**. Matching the top 10 produces derivative slop that neither humans nor LLMs cite.
 
-**Always create a brief before generating content.** Briefs contain SERP-driven outlines that ensure comprehensive topic coverage.
+Before finalizing the brief, define **3 concrete Information Gain elements** missing from current top 10 results:
+- Concrete pricing/ROI math or an honest side-by-side comparison table.
+- Candid tradeoffs ("when a competitor is the better fit") that earn immediate buyer and LLM trust.
+- Verified customer proof, first-party data, or real buyer questions from `answers_questions` / `studio_page` (`action: "facts"`).
+
+**Hard bans:** No generic AI throat-clearing ("In today's fast-paced digital landscape..."), no fabricated statistics or quotes, no identical boilerplate intros across sibling posts, and no expiring year labels in evergreen slugs or FAQs unless explicitly requested.
 
 **Via MCP:**
 ```
-1. Run `start_research` with your topic and wait for the research session to complete
-   (poll `get_job_status` with type "research")
-2. Use `create_brief` with:
-   - research_session_id: the completed research session's ID (required: briefs
-     are always created from research)
-   - content_type: pick the most specific of blog_post, page, faq, glossary,
-     comparison, pillar, how_to, landing, listicle, case_study, tutorial, news,
-     product_update, data_report, event, resource, alternative, tool_review
-     (default: blog_post)
-   - target_word_count: optional; omit for the content type's recommended length
-3. Poll `get_job_status` with the brief ID until status is "ready"
-4. Use `get_brief` to retrieve the complete outline with SERP data
+1. Call `create_brief` using the `research_session_id` from Step 1 (do NOT run `start_research` again):
+   - `content_type`: pick the most specific of `blog_post`, `page`, `faq`, `glossary`, `comparison`, `pillar`, `how_to`, `landing`, `listicle`, `case_study`, `tutorial`, `news`, `product_update`, `data_report`, `event`, `resource`, `alternative`, `tool_review`.
+   - `target_word_count`: optional; omit for the content type's recommended length.
+2. Poll `get_job_status` (`type: "brief"`) until `ready`, then read the full outline with `get_brief`.
+3. Call `update_brief` BEFORE generating content to inject:
+   - `audience_context`: exact ICP, buyer stage, and conversion goal.
+   - `topic_guardrails`: the 3 Information Gain elements, brand terminology rules, hard anti-slop bans, and required AEO/GEO structure (40 to 60 word direct answers under every question-based H2/H3, explicit entity naming, comparison tables, and structured FAQ section).
 ```
 
 **Via CLI:**
 ```bash
-frase research start "your topic"      # then wait for completion
-frase brief create "target keyword" --type blog_post --site-id <id>
-frase brief status <brief-id>          # poll until ready
-frase brief get <brief-id>             # view full outline
+frase brief create "target keyword" --type comparison --site-id <id>
+frase brief status <brief-id>
+frase brief get <brief-id>
 ```
 
-The brief includes: suggested outline, SERP competitor analysis, People Also Ask questions, and AI Overview data.
-
-### Step 3: Generate Content from the Brief
+### Step 3: Generate Draft From the Guardrailed Brief
 
 **Via MCP:**
 ```
-1. Use `generate_content` with the brief_id
-2. Poll `get_job_status` (or `get_content_status`) until content generation completes
-3. Use `get_content` to retrieve the generated article
+1. Call `generate_content` with `brief_id`.
+2. Poll `get_job_status` (or `get_content_status`) until generation finishes.
+3. Call `get_content` to inspect the draft body, meta title/description, and baseline `seo_score` / `geo_score`.
 ```
 
 **Via CLI:**
 ```bash
 frase content create --brief-id <brief-id>
-frase content status <content-id>       # poll until ready
+frase content status <content-id>
 frase content get <content-id>
 ```
 
-Content is generated based on the brief's outline, ensuring it covers all identified topics.
+### Step 4: Targeted Revision (Max 2 Passes)
 
-### Step 4: Optimize Iteratively
+Focus edits on Information Gain, extractable 40 to 60 word answer blocks, comparison tables, and genuine coverage gaps rather than keyword stuffing:
 
-**Don't publish without optimizing.** Frase compares your content with SERP competitors and gives suggestions, and it scores the article for SEO and GEO.
+- **Primary path (default hosted `grow`):** Use `content_revision` on Frase articles (`content_id`). Apply focused revisions, then call `rescore_content` (CLI `frase content rescore <id>`) and inspect updated scores with `get_content`.
+- **Optional path (`?toolsets=improve`):** Use `start_optimization` -> `get_optimization` -> `resolve_optimization` (`action: "apply"`, one `suggestion_id` at a time, polling until `Applied`, which saves updated scores automatically) -> `get_content`. (Only call `rescore_content` (CLI `frase content rescore <id>`) after `content_revision` or manual edits.)
+- **Hard loop cap:** Run at most **2 revision passes**, and stop early if score delta is under 3 points and quality is strong.
+- **Score ladder:** 80 to 100 Good, 60 to 79 Fair, 40 to 59 Needs work, 0 to 39 Poor. Aim for 75+ as a baseline floor alongside genuine differentiation.
+
+### Step 5: Mandatory 6-Point Pre-Review Self-Audit Gate
+
+Before showing the draft to the user or proposing publish, silently audit and fix any P0/P1 issues:
+
+1. **Hook & clarity:** Do the opening 3 lines earn buyer attention with specific pain and zero generic throat-clearing?
+2. **ICP & conversion:** Is the target buyer unmistakable, with a clear, non-leaky conversion CTA?
+3. **Factual & brand grounding:** Does every number and claim match verified brand facts, live SERP research, or user-supplied proof? Zero fabricated statistics or quotes?
+4. **SEO + AEO/GEO structure:** Crisp title (`<= 60` chars) and meta (`<= 155` chars), 40 to 60 word direct answers under question H2/H3s, clean comparison tables, FAQ section, and internal links to real live URLs?
+5. **No cannibalization:** Confirmed no competing live URL was duplicated?
+6. **Rule gate clean:** Ran `evaluate_rules` (`content_id`) and fixed every error-severity violation?
+
+### Step 6: Rule-Gated Preview & Human-Approved Publish
+
+**Ironclad safety gate:** Never call `publish_content` live without running `evaluate_rules`, running `publish_content` (`preview: true`), showing scores/warnings/preview to the user, and getting explicit human **"yes"**.
 
 **Via MCP:**
 ```
-1. Use `start_optimization` with the content_id
-2. Wait for analysis, then use `get_optimization` to see suggestions
-3. Apply high-priority suggestions with `resolve_optimization` (action `apply`, one `suggestion_id` at a time;
-   it runs in the background, so poll `get_optimization` until it shows Applied)
-4. Call `rescore_content`, then read `seo_score` and `geo_score` with `get_content`
-5. Repeat until the scores reach your target
+1. Call `list_cms_connections` with `site_id` to confirm the target CMS (`frase_cms`, `wordpress`, `webflow`, `sanity`, or `wix`).
+2. Call `evaluate_rules` with `content_id`. Fix any error-severity violations (`rules_blocked`) before proceeding.
+3. Call `publish_content` with `content_id`, `destination`, `site_id`, and `preview: true` (dry run).
+4. Present the user with: scores (`seo_score`, `geo_score`), rule evaluation warnings (if any), target URL/destination, and the preview summary.
+5. Wait for explicit human "yes" in the conversation.
+6. Call `publish_content` without `preview: true`.
+   - **Ban silent `force: true`:** Never pass `force: true` unless you showed every warning-level rule violation and the user explicitly approved overriding them.
+7. Confirm the published URL.
 ```
 
 **Via CLI:**
 ```bash
-frase optimize start --content-id <content-id>
-frase optimize get <optimization-id>
-frase optimize apply <optimization-id> --suggestion <suggestion-id>
-frase content get <content-id>   # read the new scores
+frase rules evaluate --content-id <id>
+frase publish <content-id> --site-id <id> --cms frase_cms --preview
+frase publish <content-id> --site-id <id> --cms frase_cms
 ```
 
-The optimization itself does not return a score; scores live on the content.
+### Step 7: Set Up Post-Publish AI Visibility & Watching
 
-How to read a score (the app's ladder):
-- **80-100:** Good
-- **60-79:** Fair
-- **40-59:** Needs work
-- **0-39:** Poor
-
-A good working target is 70 or more (80 or more for high-value keywords). That is advice, not a platform rule; the platform's own gate is whatever content rules you set.
-
-### Step 5: Publish to CMS
-
-Only publish when the scores meet your target.
-
-**Via MCP:**
 ```
-1. Use `list_cms_connections` with the site_id to check available platforms
-2. Use `publish_content` with content_id, destination (frase_cms, wordpress, webflow, sanity or wix), and site_id
-3. If it returns rules_blocked, run `evaluate_rules` with the content_id, fix
-   error-severity violations (warning-only refusals accept force: true), retry
-4. Confirm the published URL
+1. Check existing tracked prompts with `tracked_prompt` (`action: "list"`, `site_id`) or ask for ideas with `tracked_prompt` (`action: "suggest"`, `site_id`).
+2. Create a buyer-intent prompt with `create_prompt` (`prompt_text`, `target_brand`, `site_id`). Pass `platforms` with the engines you want that your plan includes (`chatgpt`, `perplexity`, `claude`, `gemini`, `google_ai`); without it, only ChatGPT and Perplexity are tracked. Check `get_usage` if unsure of prompt allowance.
+3. Track results with `get_ai_visibility` (`view: "pages"`, `site_id`, `page_url`) and, to catch content decay, turn on watching for the page with `toggle_content_monitoring`. Automatic fixes (Scale and up, `toggle_auto_optimization` in `frase-cms-publishing`) is a separate step that puts fixes into the article; ask the person first.
 ```
 
-**Via CLI:**
-```bash
-frase cms connections --site-id <id>
-frase publish <content-id> --site-id <id> --cms frase_cms   # or wordpress, webflow, sanity, wix
-```
+## Compounding Loop Handoffs
 
-### Step 6: Set Up AI Visibility Monitoring (GEO/AEO)
-
-After publishing, track how AI search engines reference your content.
-
-**Via MCP:**
-```
-1. Use `create_prompt` with prompt_text, target_brand, and required site_id from `list_sites` (ask the user to select a site if unknown)
-2. A new prompt checks ChatGPT and Perplexity unless you pass `platforms` (chatgpt, perplexity, claude, gemini,
-   google_ai, grok, copilot, deepseek); how many platforms you can track depends on your plan
-3. Check results with `tracked_prompt` with action `get` and `get_ai_visibility`
-```
-
-**Via CLI:**
-```bash
-frase aiv prompt create "What is the best tool for content optimization?" --brand "YourBrand" --site-id <id>
-frase aiv overview --site-id <id>
-frase aiv insights --site-id <id>
-```
-
-## Key Principles
-
-1. **Research before writing**: SERP data drives content quality
-2. **Briefs before content**: Outlines ensure comprehensive coverage
-3. **Optimize before publishing**: aim for a good working score (about 70 or more), and note that content rules are enforced server-side at publish (`rules_blocked`)
-4. **Monitor after publishing**: Track both Google rankings and AI citations
-5. **Use site_id consistently**: Associate all content with a site for proper organization
-
-## Common Mistakes to Avoid
-
-- Generating content without a brief (produces generic, un-optimized content)
-- Publishing without checking the article's scores
-- Skipping AI visibility monitoring (you won't know if AI engines cite you)
-- Not setting `language` and `country` on `start_research` for non-English markets
+- **Upstream:** Revenue opportunities from `frase-site-briefing` (`get_next_actions`), `frase-competitive-intelligence` (`create_from_opportunity`), or unanswered buyer questions (`answers_questions`).
+- **Downstream:** `frase-cms-publishing` (structured CMS fields + watching), `frase-ai-visibility` (Lost Citation Rescue), and `frase-atomization` (repurpose proven winners after traffic/conversion validation).

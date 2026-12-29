@@ -1,58 +1,70 @@
 ---
 name: frase-geo-optimization
-description: "Optimize content for AI engine citation (GEO/AEO) using Frase: quotability scoring, content structuring, cross-platform citation analysis, and gap diagnosis. Works via MCP or CLI."
+description: "Optimize content for AI engine citation (GEO/AEO) using Frase: real LLM retrieval mechanics, 40-60 word extractable answer blocks, crawler access checks, aligned gap diagnosis, default content_revision edits, and rule-gated publishing. Works via MCP or CLI."
 ---
 
-# Frase GEO/AEO Optimization
+# Frase GEO & AEO Optimization: Real LLM Citation Mechanics
 
-This skill teaches you how to optimize content so AI search engines (ChatGPT, Perplexity, Claude, Google AI Overviews, Copilot, Grok, DeepSeek, Gemini) cite it in their responses. GEO (Generative Engine Optimization) and AEO (Answer Engine Optimization) are the next evolution beyond traditional SEO.
+This skill teaches you how to engineer pages so AI search engines (ChatGPT, Perplexity, Claude, Google Gemini, Google AI Overviews, Microsoft Copilot, Grok, DeepSeek) retrieve, ground, and link to your site in their answers.
 
-**Works with:** Frase MCP server (`@frase/mcp-server`) OR Frase CLI (`@frase/cli`)
+**Works with:** Frase MCP server (`@frase/mcp-server`) OR Frase CLI (`@frase/cli`).
+
+## Tool Availability
+
+- **Default (`basics` + `grow`, listed out of the box):** `list_sites`, `get_ai_visibility` (overview and `view: "pages"`), `tracked_prompt` (`list`, `get`, `suggest`), `create_prompt`, `get_alerts` (pass `site_id`), `list_performance_alerts` (pass `site_id`), `brand`, `list_content`, `get_content`, `content_revision` (hosted; required edit path for Frase articles), `rescore_content`, `evaluate_rules`, `publish_content`, `write_cms_post`, `studio_page` (hosted; inspect `markdown`), `traffic`.
+- **Requires `?toolsets=ai_visibility` (or `FRASE_MCP_TOOLSETS=basics,grow,ai_visibility`):** `get_insights`, `get_competitors`, `get_crawler_logs`, `answers_questions`, `update_prompt`, `get_citation_formula`, `get_industry_benchmark`.
+- **Requires `?toolsets=improve` (or `FRASE_MCP_TOOLSETS=basics,grow,improve`):** `start_optimization`, `get_optimization`, `resolve_optimization`, `get_optimization_insights`, `republish_content`.
+- **Fallback rule:** If a tool is not listed in your session, tell the user to enable `?toolsets=ai_visibility,improve` (for example `https://next.frase.io/api/mcp?toolsets=grow,ai_visibility,improve` or `FRASE_MCP_TOOLSETS=basics,grow,ai_visibility,improve`), or use the default-listed workflow (`get_ai_visibility`, `tracked_prompt`, `content_revision`, `evaluate_rules`, `publish_content` with `preview: true`) rather than guessing or failing silently.
 
 ## Prerequisites
 
-- Frase MCP server connected OR `frase` CLI installed (`npx @frase/cli`)
-- `FRASE_API_KEY` environment variable set (get from https://next.frase.io/settings/api-keys), or run `frase login` once
-- Published content to optimize (check: `list_content` / `frase content list`)
-- AI Visibility monitoring set up (see `frase-ai-visibility` skill)
+- Frase MCP server connected OR `frase` CLI installed (`npx @frase/cli`).
+- For stdio/CLI: `FRASE_API_KEY` set (from https://next.frase.io/settings/api-keys) or signed in via `frase login`.
+- Target `site_id` confirmed via `list_sites`.
 
-## Why GEO/AEO Matters
+## How LLMs Actually Retrieve and Cite Content
 
-Traditional SEO gets you ranked in Google. GEO/AEO gets you **cited by AI engines**. As users shift to AI-powered search, content that AI engines quote drives increasing traffic and brand awareness.
+Traditional SEO ranks a whole document; AEO/GEO wins **chunk-level extraction and attribution**. AI engines retrieve passages, verify entities, and synthesize answers from content that is structurally effortless to ground:
 
-**Key difference:** SEO optimizes for ranking signals. GEO optimizes for **quotability**: making your content easy for AI models to extract, attribute, and cite.
+1. **Chunk-level extractability:** Place a self-contained **40 to 60 word direct answer** immediately under every question-based H2/H3. A passage must make full sense if quoted out of context.
+2. **Explicit entity naming:** Name the product, category, buyer role, and exact criteria clearly in the answer block. Avoid vague pronouns ("it", "this tool", "they") that break attribution when chunked.
+3. **Structured evidence:** Use clean HTML comparison tables, concrete pricing/ROI math, candid tradeoffs ("when another option fits better"), and concise bulleted criteria. Never fabricate statistics or quotes.
+4. **Machine-readable parity:** On FraseCMS posts (`write_cms_post`), populate `faqs` (emits `FAQPage` JSON-LD automatically), `authors` (E-E-A-T), and `related_post_ids`. On FraseCMS designed pages, run `studio_page` (`action: "markdown"`) to verify what AI crawlers and agents actually read.
+5. **Crawler access first:** A perfectly structured page still earns zero citations if AI bots cannot fetch it. Check `get_crawler_logs` (or `frase aiv crawlers --site-id <id>`) to confirm GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended are crawling the URL without 403/404/5xx blocks.
 
 ## Workflow
 
-### Step 1: Baseline Your AI Visibility
-
-Before optimizing, measure where you stand.
+### Step 1: Baseline Visibility, Page Citations, and Crawler Access
 
 **Via MCP:**
 ```
-1. Use `get_ai_visibility` with site_id for overall metrics
-2. Use `tracked_prompt` with action `list` to see monitored queries
-3. Note which platforms cite you and which don't
+1. Call `get_ai_visibility` with `site_id` for overall visibility, mentions vs linked citations, and engine breakdown.
+2. Call `get_ai_visibility` with `site_id`, `view: "pages"`, and `page_url` (or `cluster_id`) to see page-level citations.
+3. Call `tracked_prompt` with `action: "list"` (`site_id`) to see monitored buyer prompts.
+4. Call `traffic` with `site_id` (`action: "bing_pages"` and `"bing_queries"` with optional `search`, plus `"ai_referrals"`) to check Bing Search indexing and rankings (a key upstream grounding signal for ChatGPT and Microsoft Copilot; offer `connect_link` with `provider: "bing"` if disconnected).
+5. If `?toolsets=ai_visibility` is enabled:
+   - Call `get_crawler_logs` (`site_id`) to verify AI bots (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, Google-Extended) are successfully crawling your target URLs.
+   - Call `answers_questions` (`site_id`, `view: "unanswered"`) to pull real first-party buyer questions worth answering directly on the page.
 ```
 
 **Via CLI:**
 ```bash
 frase aiv overview --site-id <id>
 frase aiv prompts --site-id <id>
+frase aiv crawlers --site-id <id>
+frase answers questions --site-id <id> --view unanswered
 ```
 
-### Step 2: Identify Citation Gaps
+### Step 2: Diagnose Citation Gaps (Standardized Gap Taxonomy)
 
-**Via MCP:**
-```
-1. Use `get_insights` for AI-specific recommendations
-2. Use `get_competitors` to see who gets cited instead of you
-3. Categorize gaps:
-   - Content gap: topic not covered at all
-   - Authority gap: content exists but lacks depth/citations
-   - Entity gap: brand not recognized as authoritative
-   - Citation gap: content exists but isn't structured for AI
-```
+If `?toolsets=ai_visibility` is enabled, call `get_insights` (organization-scoped; filter findings to this site's domain/prompts) and `get_competitors` (`site_id`). Every gap in Frase maps to one of four exact types (consistent with `frase-ai-visibility`):
+
+| Gap Type | What It Means | Exact Fix |
+|----------|---------------|-----------|
+| `content_gap` | A competitor is cited with a dedicated page and your site lacks coverage or depth | Create or substantially expand a dedicated commercial page (`frase-content-pipeline` / `frase-studio`) |
+| `authority_gap` | Your brand is mentioned without a linked citation, or a competitor shows stronger proof | Add first-party data, verified facts, concrete benchmarks, author credentials (`authors`), and sourced claims |
+| `entity_gap` | Missing entities, terminology, or structured schema needed to connect your brand to the topic | Add explicit entity definitions, `faqs` JSON-LD, clean comparison tables, and topic-cluster internal links (`related_post_ids`) |
+| `citation_gap` | Your page covers the topic but AI engines fail to extract and link it | Rewrite H2/H3 openings into 40 to 60 word self-contained answer blocks, fix crawler blocks, and verify `studio_page` (`action: "markdown"`) readability |
 
 **Via CLI:**
 ```bash
@@ -60,129 +72,54 @@ frase aiv insights --site-id <id>
 frase aiv competitors --site-id <id>
 ```
 
-### Step 3: Optimize Content for Quotability
+### Step 3: Revise Frase Articles Using `content_revision` (Not `update_content`)
 
-For each piece of content with low GEO scores:
+Before editing, load brand voice and terminology rules with `brand` (`action: "context"`, `site_id`), and check revised draft text with `brand` (`action: "terminology"`, `text`, `site_id`).
 
-**Via MCP:**
+- **Primary path (default hosted `grow`):** For Frase Content articles (`content_id`), always use **`content_revision`** (`action: "start"` -> `"get"` -> `"apply"`), never raw `update_content`. Structure edits around:
+  - 40 to 60 word self-contained direct answers right under question H2/H3s.
+  - Explicit entity naming + claim-and-evidence sentences backed by verified facts or real sources.
+  - Clean HTML comparison tables with candid tradeoffs.
+  - Structured FAQ answers targeting real `answers_questions` demand.
+- **Optional path (`?toolsets=improve`):** Run `start_optimization` -> `get_optimization` -> `resolve_optimization` (`action: "apply"`, one `suggestion_id` at a time, polling until `Applied`).
+- **Bounded loop cap:** Cap revisions at **2 passes** (or stop when score delta `< 3`). Call `rescore_content` once after `content_revision` (`action: "apply"`), then check `geo_score` via `get_content`. (After `resolve_optimization` finishes `Applied`, scores are already saved on `get_content`.)
+- **FraseCMS Markdown parity check:** For FraseCMS designed pages, inspect `studio_page` (`action: "markdown"`, `origin: "hosted"` or `"headless"`) to verify clean extraction.
+
+### Step 4: Mandatory 6-Point Pre-Review Self-Audit & Safe Publish
+
+**Ironclad safety gate:** Never call `publish_content` live without running `evaluate_rules`, running `publish_content` (`preview: true`), showing scores/warnings/preview to the user, and getting explicit human **"yes"**.
+
 ```
-1. Use `start_optimization` with the content_id
-2. Use `get_optimization` to review suggestions
-3. Focus on GEO-specific improvements:
-   a. Add structured claims with citations (e.g., "According to [source], X increases Y by Z%")
-   b. Include statistics and data points with sources
-   c. Write clear, quotable one-sentence statements
-   d. Add FAQ sections with concise 2-3 sentence answers
-   e. Use clear H2/H3 headings that match common queries
-   f. Add a summary/TL;DR section at the top or bottom
-   g. Include comparison tables for "vs" queries
-4. Apply suggestions using `resolve_optimization` with action `apply`, one `suggestion_id` at a time (it runs in the background: poll `get_optimization` until it shows Applied)
-```
-
-**Via CLI:**
-```bash
-frase optimize start --content-id <id>
-frase optimize get <optimization-id>
-frase optimize apply <opt-id> --suggestion <sug-id>
-```
-
-### Step 4: Structure Content for AI Extraction
-
-AI engines extract information differently than traditional search. Structure your content with these patterns:
-
-**Claim + Evidence pattern:**
-```
-[Clear statement]. According to [source], [supporting data]. This means [implication].
+1. Complete the 6-point Pre-Review Self-Audit:
+   - Sharp 3-line hook with zero generic fluff
+   - Clear ICP and non-leaky CTA
+   - 100% verified facts / sourced proof (zero fabricated stats)
+   - Meta title/description, 40 to 60 word direct answers, comparison tables, `faqs` JSON-LD, internal links
+   - Zero keyword cannibalization
+   - Clean `evaluate_rules` (`content_id`) with zero error-severity blockers
+2. Run `publish_content` with `preview: true` (dry run) and show the user the preview, scores, and any rule warnings.
+3. Wait for explicit human "yes" in the conversation.
+4. Publish via `publish_content` (or `republish_content` if applying a single optimization card, or two-step `bulk_cms_posts` `review_required` -> `approval_codes` / `studio_publish` with `confirmed: true` for FraseCMS).
+   - **Ban silent `force: true`:** Never pass `force: true` unless you showed every warning and the user explicitly approved overriding them.
 ```
 
-**FAQ pattern:**
-```
-## Frequently Asked Questions
+### Step 5: Verify Recovery & Monitor
 
-### [Question matching user query]?
-[Concise 2-3 sentence answer with a specific fact or number].
 ```
-
-**Comparison pattern:**
-```
-## [Product A] vs [Product B]
-| Feature | Product A | Product B |
-|---------|-----------|-----------|
-| [Feature] | [Value] | [Value] |
+1. AI search re-indexing is not instant; check progress over the following days/weeks.
+2. Call `get_ai_visibility` (`site_id`, and `view: "pages"`, `page_url`) to verify citation lift.
+3. Call `get_alerts` with `site_id` to catch new or lost citations immediately.
+4. Track high-intent visits from AI assistants with `traffic` (`action: "ai_referrals"`, `site_id`).
 ```
 
-**Definition pattern:**
-```
-## What is [Term]?
-[Term] is [concise definition in one sentence]. [Elaboration with specific details].
-```
+## GEO Score Ladder
 
-### Step 5: Republish and Monitor
+- **80-100:** Good (strong floor; monitor citations and maintain freshness)
+- **60-79:** Fair (run 1 targeted extractability and proof pass)
+- **40-59:** Needs work (restructure headings, 40 to 60 word answers, tables, and FAQs)
+- **0-39:** Poor (rebuild structure around verified evidence and real buyer questions)
 
-**Via MCP:**
-```
-1. Use `publish_content` to push optimized content live
-2. Give AI engines time to pick up the change (it is not instant)
-3. Use `get_ai_visibility` to check for citation changes
-4. Use `get_alerts` for new/lost citation notifications
-```
+## Compounding Loop Handoffs
 
-**Via CLI:**
-```bash
-frase publish <content-id> --site-id <id> --cms frase_cms
-# Give AI engines time to pick up the change
-frase aiv overview --site-id <id>
-frase aiv alerts --site-id <id>
-```
-
-### Step 6: Iterate Across Content Library
-
-**Via MCP:**
-```
-1. Use `get_optimization_insights` to see which suggestion types have worked best for your content
-2. Start with the pages that matter most to you (traffic, revenue, lost citations)
-3. After edits, call `rescore_content` and read `get_content` for the new GEO score
-4. Track improvements over time with `get_ai_visibility`
-```
-
-**Via CLI:**
-```bash
-frase optimize insights --site-id <id>
-```
-
-## GEO Score Interpretation
-
-The app reads every score on one ladder: 80-100 Good, 60-79 Fair, 40-59 Needs work, 0-39 Poor.
-
-| Score | Meaning | Action |
-|-------|---------|--------|
-| 80-100 | Good | Maintain and monitor |
-| 60-79 | Fair | Apply GEO suggestions |
-| 40-59 | Needs work | Restructure the page for AI extraction |
-| 0-39 | Poor | Major restructuring needed |
-
-Frase's built-in "AI Citation Ready" rule set uses GEO >= 70 as its publish gate. Treat that as a reasonable working target, not a product guarantee.
-
-## Content Elements That Improve GEO
-
-Working advice from Frase's guidance, not measured per site. Check results with `get_ai_visibility`.
-
-| Element | Impact | Why |
-|---------|--------|-----|
-| Structured claims with sources | High | AI engines prefer citable statements |
-| Statistics and data points | High | Concrete numbers are easy to extract |
-| FAQ sections | High | Direct answer to user queries |
-| Clear H2/H3 headings | Medium | Helps AI identify relevant sections |
-| Comparison tables | Medium | Structured data for "vs" queries |
-| Summary/TL;DR | Medium | Quick extraction point |
-| Lists and bullet points | Medium | Easy to parse and cite |
-| Author credentials | Low-Medium | Signals authority to some AI engines |
-
-## Key Principles
-
-1. **Quotability over keyword density**: write sentences AI engines want to cite
-2. **Structure over length**: well-organized 1500 words beats unstructured 3000 words
-3. **Facts over opinions**: AI engines cite verifiable claims with sources
-4. **Answer the question directly**: don't bury the answer in paragraph 5
-5. **Multi-format content**: tables, lists, FAQs, and prose give AI multiple extraction points
-6. **Monitor and iterate**: GEO optimization is ongoing, not one-time
+- **Upstream:** Lost citation alerts from `frase-ai-visibility` or unanswered buyer demand from `frase-site-briefing` (`answers_questions`).
+- **Downstream:** Safe publishing in `frase-cms-publishing` (with `faqs` JSON-LD, `authors`, `related_post_ids`) and ongoing recovery tracking in `frase-ai-visibility`.

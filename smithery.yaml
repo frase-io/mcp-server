@@ -1,18 +1,31 @@
+# Smithery configuration for @frase/mcp-server
+# Hosted remote MCP with browser OAuth (no API key required):
+#   https://next.frase.io/api/mcp
+# Append ?toolsets=<groups> (for example ?toolsets=audits,improve or ?toolsets=all)
+# to enable additional tool groups beyond the default basics,grow set.
 startCommand:
   type: stdio
   configSchema:
     type: object
-    properties:
-      FRASE_API_KEY:
-        type: string
-        description: "Your Frase API key from Settings > API (https://next.frase.io/settings/api-keys)"
     required:
-      - FRASE_API_KEY
+      - fraseApiKey
+    properties:
+      fraseApiKey:
+        type: string
+        description: "Your Frase API key from Settings > API Keys (https://next.frase.io/settings/api-keys). Not required when connecting to the hosted OAuth endpoint at https://next.frase.io/api/mcp."
+      fraseMcpToolsets:
+        type: string
+        description: "Optional comma-separated tool groups to list (default: basics,grow). Valid groups: basics, grow, improve, search_console, audits, competitors, ai_visibility, rules, library, site_setup, automation, or all."
+      fraseApiUrl:
+        type: string
+        description: "Optional Frase API base URL (default: https://next.frase.io/api/v1)."
   commandFunction: |-
     (config) => ({
-      command: 'npx',
-      args: ['-y', '@frase/mcp-server'],
+      command: "npx",
+      args: ["-y", "@frase/mcp-server"],
       env: {
-        FRASE_API_KEY: config.FRASE_API_KEY
-      }
+        FRASE_API_KEY: config.fraseApiKey,
+        ...(config.fraseMcpToolsets ? { FRASE_MCP_TOOLSETS: config.fraseMcpToolsets } : {}),
+        ...(config.fraseApiUrl ? { FRASE_API_URL: config.fraseApiUrl } : {}),
+      },
     })
