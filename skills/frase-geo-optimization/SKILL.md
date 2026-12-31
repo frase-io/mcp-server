@@ -30,7 +30,7 @@ Traditional SEO ranks a whole document; AEO/GEO wins **chunk-level extraction an
 2. **Explicit entity naming:** Name the product, category, buyer role, and exact criteria clearly in the answer block. Avoid vague pronouns ("it", "this tool", "they") that break attribution when chunked.
 3. **Structured evidence:** Use clean HTML comparison tables, concrete pricing/ROI math, candid tradeoffs ("when another option fits better"), and concise bulleted criteria. Never fabricate statistics or quotes.
 4. **Machine-readable parity:** On FraseCMS posts (`write_cms_post`), populate `faqs` (emits `FAQPage` JSON-LD automatically), `authors` (E-E-A-T), and `related_post_ids`. On FraseCMS designed pages, run `studio_page` (`action: "markdown"`) to verify what AI crawlers and agents actually read.
-5. **Crawler access first:** A perfectly structured page still earns zero citations if AI bots cannot fetch it. Check `get_crawler_logs` (or `frase aiv crawlers --site-id <id>`) to confirm GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended are crawling the URL without 403/404/5xx blocks.
+5. **Crawler access first:** A perfectly structured page still earns zero citations if AI bots cannot fetch it. Check `get_crawler_logs` (or `frase aiv crawlers --site-id <id>`) to confirm GPTBot, OAI-SearchBot, PerplexityBot, and ClaudeBot are crawling the URL without 403/404/5xx blocks.
 
 ## Workflow
 
@@ -43,7 +43,7 @@ Traditional SEO ranks a whole document; AEO/GEO wins **chunk-level extraction an
 3. Call `tracked_prompt` with `action: "list"` (`site_id`) to see monitored buyer prompts.
 4. Call `traffic` with `site_id` (`action: "bing_pages"` and `"bing_queries"` with optional `search`, plus `"ai_referrals"`) to check Bing Search indexing and rankings (a key upstream grounding signal for ChatGPT and Microsoft Copilot; offer `connect_link` with `provider: "bing"` if disconnected).
 5. If `?toolsets=ai_visibility` is enabled:
-   - Call `get_crawler_logs` (`site_id`) to verify AI bots (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, Google-Extended) are successfully crawling your target URLs.
+   - Call `get_crawler_logs` (`site_id`) to verify AI bots (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot) are successfully crawling your target URLs.
    - Call `answers_questions` (`site_id`, `view: "unanswered"`) to pull real first-party buyer questions worth answering directly on the page.
 ```
 

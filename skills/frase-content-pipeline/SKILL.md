@@ -147,7 +147,7 @@ frase publish <content-id> --site-id <id> --cms frase_cms
 
 ```
 1. Check existing tracked prompts with `tracked_prompt` (`action: "list"`, `site_id`) or ask for ideas with `tracked_prompt` (`action: "suggest"`, `site_id`).
-2. Create a buyer-intent prompt with `create_prompt` (`prompt_text`, `target_brand`, `site_id`). Pass `platforms` with the engines you want that your plan includes (`chatgpt`, `perplexity`, `claude`, `gemini`, `google_ai`); without it, only ChatGPT and Perplexity are tracked. Check `get_usage` if unsure of prompt allowance.
+2. Create a buyer-intent prompt with `create_prompt` (`prompt_text`, `target_brand`, `site_id`). Every engine on your plan is tracked; pass `platforms` to track only some of them. Check `get_usage` if unsure of prompt allowance.
 3. Track results with `get_ai_visibility` (`view: "pages"`, `site_id`, `page_url`) and, to catch content decay, turn on watching for the page with `toggle_content_monitoring`. Automatic fixes (Scale and up, `toggle_auto_optimization` in `frase-cms-publishing`) is a separate step that puts fixes into the article; ask the person first.
 ```
 

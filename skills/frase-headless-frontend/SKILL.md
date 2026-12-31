@@ -30,7 +30,7 @@ This skill teaches you how to put a FraseCMS site on the customer's own Next.js 
 ## Step 1: Confirm the site
 
 1. MCP: `list_sites`, then `cms_site` with `action: "headless_urls"` to read the site's URL patterns. CLI: `frase sites list`, then `frase cms headless-urls --site <site-id>`.
-2. The site must be headless with its own domain saved in Frase. If the customer wants other addresses than the defaults above, set them now: MCP `cms_site` with `action: "set_headless_urls"`, or CLI `frase cms headless-urls --site <site-id> --post "/articles/{slug}" --yes`. Every address Frase sends (`url` on posts, authors, categories and tags) follows the patterns, and the starter's links use them.
+2. The site must be headless with its own domain saved in Frase. On a site that is headless already, MCP `cms_site` with `action: "set_headless"` or `frase sites headless-site <site-id> --domain www.example.com` saves the domain, and `--extra-websites` the other addresses its forms may be sent from. If the customer wants other addresses than the defaults above, set them now: MCP `cms_site` with `action: "set_headless_urls"`, or CLI `frase cms headless-urls --site <site-id> --post "/articles/{slug}" --yes`. Every address Frase sends (`url` on posts, authors, categories and tags) follows the patterns, and the starter's links use them.
 
 ## Step 2: Scaffold
 

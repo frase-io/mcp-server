@@ -3,7 +3,7 @@
   "name": "io.frase/mcp-server",
   "title": "Frase",
   "description": "Research, write and publish on FraseCMS. Track AI visibility and traffic. Get ranked next steps.",
-  "version": "0.38.10",
+  "version": "0.38.11",
   "websiteUrl": "https://www.frase.io/features/mcp",
   "repository": {
     "url": "https://github.com/frase-io/mcp-server.git",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "@frase/mcp-server",
-      "version": "0.38.10",
+      "version": "0.38.11",
       "transport": {
         "type": "stdio"
       },

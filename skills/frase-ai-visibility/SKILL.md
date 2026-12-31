@@ -63,8 +63,8 @@ frase traffic ai-referrals --site-id <id>
    - `site_id` (required UUID from `list_sites`)
    - `prompt_text` (1 to 1,000 chars; prioritize BOFU comparison, alternatives, and buyer-objection queries)
    - `target_brand` (your brand name)
-   - `frequency`: `"daily"` (default)
-   - `platforms`: optional engine subset (`chatgpt`, `perplexity`, `claude`, `gemini`, `google_ai`, `grok`, `copilot`, `deepseek`); defaults to ChatGPT and Perplexity when omitted
+   - `frequency`: `"daily"` (default) or `"weekly"`
+   - `platforms`: optional engine subset (`chatgpt`, `perplexity`, `claude`, `gemini`, `google_ai`, `grok`, `copilot`, `deepseek`); every engine on the plan when omitted
 4. Use `update_prompt` (`?toolsets=ai_visibility`) to pause, archive, or edit a prompt (prompts are archived rather than deleted).
 ```
 
@@ -98,7 +98,7 @@ frase aiv prompt update <prompt-id> --status paused
 Whenever `get_ai_visibility`, `get_alerts`, or `list_performance_alerts` flags a lost citation or visibility drop, run this exact 5-step rescue loop:
 
 1. **Check AI crawler access and Bing indexing first:**
-   - If `?toolsets=ai_visibility` is enabled, call `get_crawler_logs` (`site_id`) to confirm GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended are not hitting 403/404/5xx errors or `robots.txt` blocks on the dropped URL.
+   - If `?toolsets=ai_visibility` is enabled, call `get_crawler_logs` (`site_id`) to confirm GPTBot, OAI-SearchBot, PerplexityBot, and ClaudeBot are not hitting 403/404/5xx errors or `robots.txt` blocks on the dropped URL.
    - Call `traffic` (`action: "bing_pages"` and `"bing_queries"` with `site_id` and `search`) to verify whether the URL lost Bing Search impressions or rankings (a frequent upstream cause of ChatGPT and Microsoft Copilot citation drops). Fix access and indexing blockers before rewriting copy.
 2. **Teardown the winning competitor answer:** Use `tracked_prompt` (`action: "get"`; CLI `frase aiv prompt-results <id>`) and `get_competitors` (`?toolsets=ai_visibility`) to see what structure, proof, comparison table, or freshness edge the newly cited competitor has.
 3. **Revise with `content_revision` (not `update_content`):** Load brand voice and terminology rules via `brand` (`action: "context"`, `site_id`), and check revised draft text with `brand` (`action: "terminology"`, `text`, `site_id`). For Frase articles (`content_id`), revise via `content_revision` (`action: "start"` -> `"get"` -> `"apply"`) to add 40 to 60 word extractable answer blocks, verified proof, comparison tables, and structured FAQs (or use `start_optimization` + `resolve_optimization` if `?toolsets=improve` is enabled). Cap at 2 revision passes.

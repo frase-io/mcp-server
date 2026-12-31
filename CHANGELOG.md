@@ -7,13 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added (0.38.11)
+
+- `cms_site set_headless` saves a headless site's own domain (`domain`) and the other websites its forms may be sent from (`extra_websites`, the whole list), by the same rules as Website settings. With neither it reads what is saved. A site that isn't headless is refused.
+- `get_crawler_logs` adds a Vercel Cache column (`HIT`, `MISS`, `STALE`, `BYPASS`, `PRERENDER`, `REVALIDATED`) when a listed visit came from a Vercel log drain with a cache status. Without one the table is unchanged.
+- `site_locations` (hosted endpoint, AI visibility group) lists a site's places and chooses which ones get questions (`list`, `select`). `preview_question` shows the questions one `{location}` template would add, one per chosen place, which places already have it, and whether they fit the plan's open question slots; it stores nothing. `add_question` adds them and lists each question it stored with its place, so a change since the preview shows. Each new place uses one slot, a repeat adds nothing, and a batch that does not fit is refused whole with nothing stored.
+- `brand` action `profile` reads a site's brand profile (business type, audience, offering, positioning, location) with its `updated_at`. `brand` stays read-only.
+- `brand_setup`, a new tool listed on the hosted endpoint (in Site setup, not in the default groups) and run by name on this server. Action `update_profile` changes the fields you name and must send the `updated_at` that `brand action=profile` returned: if someone changed the profile since, nothing is saved and the answer says to read it again. Action `propose_competitor` proposes a competitor by name and domain. It waits in Brand Hub until a person confirms it, and is not tracked or used in gap analysis before then. Both are sent once: when the answer is lost, the result says the change may have been saved and which read shows it, instead of resending.
+
 ### Changed
 
+- The README no longer names Google-Extended as a crawler `get_crawler_logs` shows. It is a robots.txt name only and never visits a site.
 - MCP registry listing (`server.json`): the website link is `https://www.frase.io/features/mcp` (was `https://frase.io/agents`).
 - `get_usage` says AI credit costs vary by request and gives 40 credits as the estimate for a new page or code section. It read as a fixed price.
+- The question-slot refusal (`ai_prompt_limit_exceeded`) now reads "This account does not have enough open AI Visibility question slots": a batch is refused whole while some slots may still be open, so "no open slots" could be false.
+- The page and page size defaults of list tools are JSON Schema `default` and `maximum` keywords instead of description text. Same values.
+- `create_prompt` without `platforms` tracks every engine on the plan. It was ChatGPT and Perplexity.
+- `create_prompt` and `update_prompt` take `frequency: "manual"` as well as daily and weekly. The frequency is now followed: weekly prompts are checked once every 7 days and manual ones only when asked. Before, every active prompt was checked daily whatever its frequency.
+- `create_prompt` sends no frequency when none is named. A new prompt is still daily; resuming an archived prompt keeps its own frequency instead of turning it daily.
 - `create_prompt` is listed in the default groups (Grow), beside `tracked_prompt`, whose suggestions it tracks. It stays in AI visibility too.
 - A connection or key with no tool choice lists every group in apps that load tool details on demand (Claude Code, Codex, Cursor, Copilot CLI). Other apps still start with Basics and Grow. A flag, `FRASE_MCP_TOOLSETS`, an address or a saved choice still wins.
 - The server instructions say near the top what to do about a tool the agent can't see: call it by name, or reconnect with every group listed.
+- `get_alerts` says which alerts it lists (mentions and citations gained or lost in AI answers, AI crawler spikes), that the newest come first, that leaving `site_id` out covers all sites, and that `list_performance_alerts` has the search drops. It said only "AI visibility alerts."
+- `update_brief` says what a field replaces or clears: `outline` needs every section, `competitor_urls` replaces the list, `audience_context` and `variation_overrides` clear a key left out, and `target_keywords` replaces all keywords when sent with `outline` (it said only "appended, deduped").
+- `write_cms_post` says `content` is the whole HTML body and that a published post changes live, and that `content_type_config` is replaced whole. `agent_authored`'s default is the schema's `default` keyword.
+- `studio_publish` says a value left out of `values` is removed. `traffic` names Search Console.
+- Shorter wording where a description repeated itself, to keep the tool list under its size limit. No tool or field is removed.
+- A key Frase refuses (`401` or `403`) lists the default groups, Basics and Grow, and stderr says so. It listed every group. A network failure, a timeout or a server error still lists every group, so a saved choice never shrinks on a hiccup. A flag, `FRASE_MCP_TOOLSETS` and apps that load tool details on demand are unchanged.
 - `cms_site folder_setup` and `folder_check`: a site with no blog folder yet heads its answer "Blog folder (not set up yet)", with no domain (a domain saved for the whole site was shown as the blog folder, with the raw state name).
 - `get_usage`: a site whose AI credits are set with our team (Enterprise or Custom) says, when running low or out, that an owner or admin can ask our team for more at the site's Usage & Plan link. The Extra credits column's "not available" reasons each name the step (for example "set with our team, use Talk to us").
 

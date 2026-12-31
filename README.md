@@ -27,6 +27,14 @@ Prefer zero setup? Frase runs a hosted MCP server at `https://next.frase.io/api/
 claude mcp add --transport http frase https://next.frase.io/api/mcp
 ```
 
+- **Antigravity (`agy`):**
+
+```bash
+agy mcp add --type http frase https://next.frase.io/api/mcp
+```
+
+- **Any AI agent:** point it at [`https://www.frase.io/setup.md`](https://www.frase.io/setup.md) for the setup steps in one page.
+
 To expose additional tool groups beyond the default `basics,grow` set on the hosted server, append `?toolsets=<groups>` to the URL (or send the `X-MCP-Toolsets` header):
 
 ```bash
@@ -182,7 +190,8 @@ Some areas use one consolidated tool with an `action` parameter (for example `re
 - `create_site` - Create a new site to track
 - `get_next_actions` - Get ranked next steps across audits, traffic, AI visibility, and opportunities for a site
 - `briefing` - Get a site or page briefing combining performance, AI visibility, opportunities, and readiness (hosted)
-- `brand` - Read brand voice and terminology context (`context`), or check supplied draft text against brand terminology rules (`terminology` with `text`)
+- `brand` - Read brand voice and terminology context (`context`), check supplied draft text against brand terminology rules (`terminology` with `text`), or read a site's brand profile (`profile`)
+- `brand_setup` - Change a site's brand profile with the `updated_at` that `brand action=profile` returned (`update_profile`), or propose a competitor that waits for a person to confirm it in Brand Hub (`propose_competitor`). Listed on the hosted endpoint; on this server it runs by name
 - `get_usage` - Check current plan limits, remaining credits, and usage buckets before starting bulk or paid runs
 - `get_job_status` - Check progress of async jobs (briefs, research, audits, content, builds)
 
@@ -249,7 +258,7 @@ Three tools build, publish, and track designed pages on a FraseCMS site when Age
 - `update_prompt` - Pause, archive or edit a tracked AI prompt (`?toolsets=ai_visibility`)
 - `get_competitors` - Compare AI share of voice against competitors (`?toolsets=ai_visibility`)
 - `get_insights` - Get AI visibility gaps (`content_gap`, `authority_gap`, `entity_gap`, `citation_gap`) (`?toolsets=ai_visibility`)
-- `get_crawler_logs` - Inspect AI crawler activity (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, Google-Extended) (`?toolsets=ai_visibility`)
+- `get_crawler_logs` - Inspect AI crawler activity (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot) (`?toolsets=ai_visibility`)
 - `answers_questions` - Read real unanswered visitor questions captured by Frase Answers (`?toolsets=ai_visibility`)
 
 ### Traffic & Analytics (`grow` default + `?toolsets=search_console`)

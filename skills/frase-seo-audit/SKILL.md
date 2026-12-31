@@ -58,7 +58,7 @@ frase audit get <audit-id>
 2. `get_cannibalization` (`audit_id` from `list_audits` or `get_audit`): keyword groups where multiple pages split rankings and authority.
 3. `get_link_graph` (`page_id` from `get_audit` with `include_pages: true`): inbound/outbound links, link depth, and authority per page (for the site-wide orphan summary, use CLI `frase health links --site-id <id>`).
 4. `export_audit` (`format: "csv"` or `"json"`): full issue spreadsheet when auditing large sites.
-5. If `?toolsets=ai_visibility` is enabled: call `get_crawler_logs` (`site_id`) to check whether GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended are blocked or hitting 4xx/5xx errors.
+5. If `?toolsets=ai_visibility` is enabled: call `get_crawler_logs` (`site_id`) to check whether GPTBot, OAI-SearchBot, PerplexityBot, and ClaudeBot are blocked or hitting 4xx/5xx errors.
 6. If `?toolsets=site_setup` is enabled: call `list_redirects` (`site_id`, `chains: true`) to detect multi-hop redirect chains and loops.
 7. Cross-reference with `traffic` (`gsc_pages`, `bing_overview`, `bing_pages`, `ga4_pages`, `ai_referrals`) so every fix is weighted by Google, Bing, AI referral, and conversion leverage (offer `traffic` `action: "connect_link"` with `provider: "bing"` if Bing Webmaster Tools is disconnected).
 ```
@@ -77,7 +77,7 @@ frase audit export <audit-id> --format csv
 **Never optimize content on a URL that Google or AI crawlers cannot index.** Always fix in this exact order:
 
 0. **Priority 0: Crawl, Index & AI-Access Blockers (Fix Immediately):**
-   - Accidental `noindex`, broken `robots.txt` rules, or blocked AI crawlers (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, Google-Extended seen in `get_crawler_logs`).
+   - Accidental `noindex`, broken `robots.txt` rules, or blocked AI crawlers (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot seen in `get_crawler_logs`; check Google-Extended in `robots.txt` only, because it never visits a site).
    - 5xx server errors, broken money pages (4xx), canonical loops or wrong canonicals pointing off-page, and multi-hop redirect chains (`list_redirects` `chains: true`).
    - Unreachable sitemap/rendering failures or sudden Bing Webmaster deindexing (`traffic` `action: "bing_overview"` / `"bing_pages"`) that leave key commercial pages invisible to Google, Bing, and ChatGPT/Copilot grounding.
 1. **Priority 1: High-Revenue / High-Traffic Pages With Low SEO/GEO Scores or Declining Conversions:**
